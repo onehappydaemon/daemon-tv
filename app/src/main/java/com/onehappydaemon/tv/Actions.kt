@@ -45,7 +45,14 @@ object Actions {
         runCatching { am.killBackgroundProcesses(pkg) }
     }
 
-    fun openSystemSettings(context: Context) {
+    fun openTvSettings(context: Context) {
+        val xiaomiSettings = Intent("com.xiaomi.mitv.settings.SETTINGS")
+            .setPackage("com.xiaomi.mitv.settings")
+        runCatching { context.startActivity(xiaomiSettings) }
+            .onFailure { openSystemSettings(context) }
+    }
+
+    private fun openSystemSettings(context: Context) {
         runCatching { context.startActivity(Intent(Settings.ACTION_SETTINGS)) }
     }
 

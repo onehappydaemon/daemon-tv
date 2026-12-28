@@ -207,7 +207,7 @@ fun SettingsSheet(
                         onApps = { screen = SettingsScreen.Apps },
                         onCategories = { screen = SettingsScreen.Categories },
                         onLauncher = { screen = SettingsScreen.Launcher },
-                        onAndroidSettings = { Actions.openSystemSettings(context) },
+                        onSystemSettings = { Actions.openTvSettings(context) },
                         onAbout = { screen = SettingsScreen.About },
                     )
                     SettingsScreen.Wallpaper -> WallpaperScreen(
@@ -312,7 +312,7 @@ private fun MainScreen(
     onApps: () -> Unit,
     onCategories: () -> Unit,
     onLauncher: () -> Unit,
-    onAndroidSettings: () -> Unit,
+    onSystemSettings: () -> Unit,
     onAbout: () -> Unit,
 ) {
     Column(
@@ -372,7 +372,7 @@ private fun MainScreen(
             leadingContent = { Icon(painter = androidx.compose.ui.res.painterResource(R.drawable.ic_couch), contentDescription = null, modifier = Modifier.size(24.dp)) },
         )
         SettingsItem(
-            selected = false, onClick = onAndroidSettings,
+            selected = false, onClick = onSystemSettings,
             headlineContent = { Text(stringResource(R.string.item_android_settings)) },
             supportingContent = { Text(stringResource(R.string.item_android_settings_sub)) },
             leadingContent = { Icon(AppIcons.Gear, contentDescription = null) },
