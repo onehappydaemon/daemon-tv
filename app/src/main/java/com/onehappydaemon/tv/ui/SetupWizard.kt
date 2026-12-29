@@ -61,13 +61,16 @@ fun SetupWizard(onDone: () -> Unit, onVpnChosen: (String?) -> Unit) {
     var gtvPage by remember { mutableIntStateOf(0) } // carousel page on the Google-TV step
     var defaultHome by remember { mutableStateOf(defaultHomePackage(context)) }
     val isDefault = defaultHome == context.packageName
+    val isRedmi = Build.DEVICE.equals("blueplanet", ignoreCase = true) ||
+        Build.MODEL.equals("MiTV-ASTR0", ignoreCase = true)
     val isGoogleTv = remember {
         // "Amati" feature = certified Google TV experience (home app locked by Google)
         context.packageManager.hasSystemFeature("com.google.android.feature.AMATI_EXPERIENCE")
     }
     val ip = remember { deviceIp() }
+    val homeComponent = "${context.packageName}/.MainActivity"
 
-    val roleLauncher = rememberLauncherForActivityResult(
+    val homeSettingsLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { defaultHome = defaultHomePackage(context) }
 
@@ -78,12 +81,12 @@ fun SetupWizard(onDone: () -> Unit, onVpnChosen: (String?) -> Unit) {
                 !rm.isRoleHeld(RoleManager.ROLE_HOME)
             ) {
                 val ok = runCatching {
-                    roleLauncher.launch(rm.createRequestRoleIntent(RoleManager.ROLE_HOME))
+                    homeSettingsLauncher.launch(rm.createRequestRoleIntent(RoleManager.ROLE_HOME))
                 }.isSuccess
                 if (ok) return
             }
         }
-        runCatching { context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS)) }
+        runCatching { homeSettingsLauncher.launch(Intent(Settings.ACTION_HOME_SETTINGS)) }
             .onFailure {
                 Actions.toast(context, context.getString(R.string.wizard_no_chooser))
             }
@@ -129,11 +132,12 @@ fun SetupWizard(onDone: () -> Unit, onVpnChosen: (String?) -> Unit) {
                     Title(stringResource(R.string.wizard_home_title))
                     if (isDefault) {
                         Body(stringResource(R.string.wizard_already_default))
+                        if (isRedmi) Body(stringResource(R.string.wizard_redmi_home_verify))
                         NavRow(
                             backAction = { step = 0 },
                             nextLabel = stringResource(R.string.next),
                         ) { step = 2 }
-                    } else if (isGoogleTv) {
+                    } else if (isGoogleTv && !isRedmi) {
                         // Carousel: 3 short pages so it fits & stays centered at
                         // any DPI. Prev/Next moves between pages; on the ends it
                         // steps out of the wizard.
@@ -142,7 +146,7 @@ fun SetupWizard(onDone: () -> Unit, onVpnChosen: (String?) -> Unit) {
                                 Body(stringResource(R.string.wizard_gtv_intro))
                                 Body(stringResource(R.string.wizard_gtv_adb))
                                 CodeLine("adb connect ${ip ?: "<TV-IP>"}:5555")
-                                CodeLine("adb shell cmd package set-home-activity ${context.packageName}/.MainActivity")
+                                CodeLine("adb shell cmd package set-home-activity $homeComponent")
                             }
                             1 -> {
                                 Body(stringResource(R.string.wizard_gtv_overlay))
@@ -171,7 +175,7 @@ fun SetupWizard(onDone: () -> Unit, onVpnChosen: (String?) -> Unit) {
                             onNext = { if (gtvPage < 2) gtvPage++ else step = 2 },
                         )
                     } else {
-                        Body(stringResource(R.string.wizard_aosp_body))
+                        Body(stringResource(if (isRedmi) R.string.wizard_redmi_home_body else R.string.wizard_aosp_body))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Button(onClick = { requestDefault() }) {
                                 Text(stringResource(R.string.wizard_set_default))
@@ -180,7 +184,12 @@ fun SetupWizard(onDone: () -> Unit, onVpnChosen: (String?) -> Unit) {
                                 Text(stringResource(R.string.wizard_check_again))
                             }
                         }
-                        Body(stringResource(R.string.wizard_no_dialog_hint))
+                        if (isRedmi) {
+                            Body(stringResource(R.string.wizard_redmi_home_adb))
+                            CodeLine("adb shell cmd package set-home-activity --user current $homeComponent")
+                        } else {
+                            Body(stringResource(R.string.wizard_no_dialog_hint))
+                        }
                         NavRow(
                             backAction = { step = 0 },
                             nextLabel = stringResource(R.string.wizard_skip),

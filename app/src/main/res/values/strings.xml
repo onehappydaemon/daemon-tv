@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">Daemon TV</string>
     <string name="app_developer" translatable="false">onehappydaemon</string>
 
@@ -160,6 +160,9 @@
     <string name="wizard_privacy_body">Privacy note — nothing to grant: Daemon TV requests no location, no microphone, and runs no background services. Everything it needs was granted at install.</string>
     <string name="wizard_home_title">Set as your home screen</string>
     <string name="wizard_already_default">✓ Done — Daemon TV is already your default launcher on this device.</string>
+    <string name="wizard_redmi_home_body" tools:ignore="MissingTranslation">Choose Daemon TV if HyperOS opens the home app picker.</string>
+    <string name="wizard_redmi_home_adb" tools:ignore="MissingTranslation">If HyperOS hides the picker, run this command on the computer connected to your TV over ADB. Then select “Check again”.</string>
+    <string name="wizard_redmi_home_verify" tools:ignore="MissingTranslation">To check the remote, open another app and press Home. It should return you to Daemon TV.</string>
     <string name="wizard_gtv_intro">This is a certified Google TV device. Google does not allow changing the home app from the on-screen settings, so pick one of these two methods:</string>
     <string name="wizard_gtv_adb">1 — ADB (recommended, one-time):\n• Settings &gt; System &gt; About &gt; click "Android TV OS build" 7 times to unlock Developer options\n• Settings &gt; System &gt; Developer options &gt; enable USB/Wireless debugging\n• From a computer on the same network, run:</string>
     <string name="wizard_gtv_overlay">If the system launcher still overlays Daemon TV after that (seen on Hisense and others), find it and disable it — reversible with "pm enable" anytime:</string>
@@ -177,7 +180,7 @@
     <string name="wizard_vpn_skip">Skip — hide VPN button</string>
     <string name="wizard_done_title">You\'re all set</string>
     <string name="wizard_tips">Tips:\n• Hold OK on any app for options — move, hide, app info, force stop, uninstall\n• Press Up from the top row to reach VPN, network, clock and settings\n• The gear opens launcher settings: wallpaper, sections, display and more</string>
-    <string name="wizard_rerun_note">You can rerun this wizard anytime from Settings &gt; About.</string>
+    <string name="wizard_rerun_note">You can rerun this wizard anytime from Settings &gt; Launcher settings.</string>
     <string name="wizard_start">Start using Daemon TV</string>
     <string name="wizard_no_chooser">This device has no home chooser — use the ADB method shown</string>
     <string name="cat_all_apps">All apps</string>
