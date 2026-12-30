@@ -1,7 +1,12 @@
 package com.onehappydaemon.tv.ui
 
 import android.os.SystemClock
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -70,6 +75,8 @@ import kotlin.math.max
 internal val DashboardMuted = Color(0xFFC4C5D0)
 internal val DashboardPanel = Color(0xFF171A25)
 internal val DashboardFooterInset = 31.dp
+internal const val DashboardBackdropDurationMillis = 180
+private const val TileFocusDurationMillis = 130
 private val DashboardFocus = Color(0xFFE8E9EF)
 private val DashboardInk = Color(0xFF171A25)
 
@@ -78,9 +85,14 @@ internal fun KeyEvent.isDashboardSelect(): Boolean =
 
 @Composable
 internal fun DashboardBackdrop(highlight: Color?, modifier: Modifier = Modifier) {
-    val halo by animateColorAsState(highlight ?: Color.Transparent, label = "Dashboard highlight")
+    val halo by animateColorAsState(
+        highlight ?: Color.Transparent,
+        animationSpec = tween(DashboardBackdropDurationMillis),
+        label = "Dashboard highlight",
+    )
     val base by animateColorAsState(
         if (highlight == null) Color(0xFF090F28) else Color(0xFF0C0A11),
+        animationSpec = tween(DashboardBackdropDurationMillis),
         label = "Dashboard base",
     )
     Box(modifier.drawWithCache {
@@ -93,21 +105,30 @@ internal fun DashboardBackdrop(highlight: Color?, modifier: Modifier = Modifier)
         val blue = light(Color(0xFF0754BE), .69f, .58f, .43f)
         val violet = light(Color(0xFF432098), .27f, .24f, .44f)
         val rose = light(Color(0xBBAD547B), .60f, -.18f, .55f)
-        val selected = light(halo.copy(alpha = .48f * halo.alpha), .75f, .60f, .65f)
         val vignette = Brush.verticalGradient(
             0f to Color.Black.copy(alpha = .18f),
             .45f to Color.Transparent,
             1f to Color.Black.copy(alpha = .26f),
         )
+        // Rebuild only the changing light during the transition.
+        var lastHalo = Color.Unspecified
+        var selected: Brush? = null
         onDrawBehind {
             drawRect(base)
-            val ambient = 1f - halo.alpha
+            val color = halo
+            val ambient = 1f - color.alpha
             if (ambient > 0f) {
                 drawRect(violet, alpha = ambient)
                 drawRect(blue, alpha = ambient)
                 drawRect(rose, alpha = ambient)
             }
-            if (halo.alpha > 0f) drawRect(selected)
+            if (color.alpha > 0f) {
+                if (color != lastHalo) {
+                    lastHalo = color
+                    selected = light(color.copy(alpha = .48f * color.alpha), .75f, .60f, .65f)
+                }
+                selected?.let { drawRect(it) }
+            }
             drawRect(vignette)
         }
     })
@@ -170,6 +191,11 @@ internal fun DashboardTile(
     val tileHeight = width * (9f / 16f)
     val shape = RoundedCornerShape(3.dp)
     var focused by remember { mutableStateOf(false) }
+    val scale by animateFloatAsState(
+        targetValue = if (focused) 1.2f else 1f,
+        animationSpec = tween(TileFocusDurationMillis),
+        label = "Banner focus",
+    )
     var menuOpenedAt by remember { mutableLongStateOf(-1L) }
     Box(modifier.height(tileHeight * 1.2f + 23.dp)) {
         Surface(
@@ -200,8 +226,8 @@ internal fun DashboardTile(
                 .aspectRatio(16f / 9f)
                 .graphicsLayer {
                     transformOrigin = TransformOrigin(0f, 0f)
-                    scaleX = if (focused) 1.2f else 1f
-                    scaleY = scaleX
+                    scaleX = scale
+                    scaleY = scale
                 }
                 .semantics {
                     contentDescription = label
@@ -222,8 +248,13 @@ internal fun DashboardTile(
             content()
             if (selection != null) SelectionMark(selection, Modifier.align(Alignment.TopEnd).padding(6.dp))
         }
-        if (focused && (showLabel || moving)) {
-            Box(Modifier.padding(top = tileHeight * 1.2f + 2.dp).width(width * 1.2f)) {
+        AnimatedVisibility(
+            visible = focused && (showLabel || moving),
+            modifier = Modifier.padding(top = tileHeight * 1.2f + 2.dp).width(width * 1.2f),
+            enter = fadeIn(tween(TileFocusDurationMillis)),
+            exit = fadeOut(tween(TileFocusDurationMillis)),
+        ) {
+            Box(Modifier.fillMaxWidth()) {
                 if (moving) {
                     Text("‹     ⠿     ›", Modifier.align(Alignment.Center), fontSize = 18.sp, color = DashboardMuted)
                 } else {

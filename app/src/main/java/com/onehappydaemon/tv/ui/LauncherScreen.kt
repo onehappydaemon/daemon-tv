@@ -1,6 +1,7 @@
 package com.onehappydaemon.tv.ui
 
 import android.graphics.BitmapFactory
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -303,24 +304,6 @@ fun LauncherApp(rescanTick: Int) {
     // Changing settings shouldn't prepare streams or create video surfaces behind the dialog.
     val aerial = aerialUrl?.takeIf { !showSettings && net.connected && !aerialFailed }
     val localVideo = config.videoUri.takeIf { !showSettings && config.useVideoWallpaper && it.isNotEmpty() }
-    val wallpaperContent: @Composable () -> Unit = {
-        LauncherWallpaper(
-            aerial = aerial,
-            localVideo = localVideo,
-            photo = wallpaperPhoto,
-            preset = presetBrush,
-            speed = videoSpeed,
-            onAerialEnded = { aerialIndex++ },
-            onAerialFirstFrame = { consecutiveFailures = 0 },
-            onAerialError = {
-                if (!aerialFailed) {
-                    consecutiveFailures = (consecutiveFailures + 1).coerceAtMost(6)
-                    aerialFailed = true
-                }
-            },
-        )
-    }
-
     if (showSettings) {
         DaemonTvTheme(accent) {
             SettingsSheet(
@@ -337,8 +320,6 @@ fun LauncherApp(rescanTick: Int) {
         }
     }
 
-    val customBackdrop = aerial != null || localVideo != null || wallpaperPhoto != null ||
-        config.wallpaper != WALLPAPER_DASHBOARD
     ScaledUi(uiScale) {
         DaemonTvTheme(accent) {
             Dashboard(
@@ -348,7 +329,26 @@ fun LauncherApp(rescanTick: Int) {
                 net = net,
                 time = time,
                 date = date,
-                wallpaper = wallpaperContent.takeIf { customBackdrop },
+                wallpaper = { highlight ->
+                    LauncherWallpaper(
+                        aerial = aerial,
+                        localVideo = localVideo,
+                        photo = wallpaperPhoto.takeIf { config.useCustomWallpaper },
+                        preset = presetBrush,
+                        useDashboardBackdrop = config.wallpaper == WALLPAPER_DASHBOARD,
+                        highlight = highlight,
+                        scrimMode = config.scrimMode,
+                        speed = videoSpeed,
+                        onAerialEnded = { aerialIndex++ },
+                        onAerialFirstFrame = { consecutiveFailures = 0 },
+                        onAerialError = {
+                            if (!aerialFailed) {
+                                consecutiveFailures = (consecutiveFailures + 1).coerceAtMost(6)
+                                aerialFailed = true
+                            }
+                        },
+                    )
+                },
                 onSettings = { showSettings = true },
             )
         }
@@ -356,7 +356,7 @@ fun LauncherApp(rescanTick: Int) {
 }
 
 @Composable
-internal fun WallpaperScrim(mode: Int) {
+private fun WallpaperScrim(mode: Int) {
     val scrim = when (mode) {
         4 -> return
         3 -> ScrimFull
@@ -367,12 +367,21 @@ internal fun WallpaperScrim(mode: Int) {
     Box(Modifier.fillMaxSize().background(scrim))
 }
 
+private sealed interface StaticBackdrop {
+    data object Dashboard : StaticBackdrop
+    data class Preset(val brush: Brush) : StaticBackdrop
+    data class Photo(val bitmap: ImageBitmap) : StaticBackdrop
+}
+
 @Composable
 private fun LauncherWallpaper(
     aerial: String?,
     localVideo: String?,
     photo: ImageBitmap?,
     preset: Brush,
+    useDashboardBackdrop: Boolean,
+    highlight: Color?,
+    scrimMode: Int,
     speed: Float,
     onAerialEnded: () -> Unit,
     onAerialFirstFrame: () -> Unit,
@@ -389,9 +398,28 @@ private fun LauncherWallpaper(
             onError = onAerialError,
         )
         localVideo != null -> VideoWallpaper(uri = localVideo, speed = speed, coverBrush = preset)
-        photo != null -> Image(photo, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        else -> Box(Modifier.fillMaxSize().background(preset))
+        else -> {
+            val backdrop = when {
+                photo != null -> StaticBackdrop.Photo(photo)
+                useDashboardBackdrop -> StaticBackdrop.Dashboard
+                else -> StaticBackdrop.Preset(preset)
+            }
+            Crossfade(
+                targetState = backdrop,
+                modifier = Modifier.fillMaxSize(),
+                animationSpec = tween(DashboardBackdropDurationMillis),
+                label = "Launcher wallpaper",
+            ) { target ->
+                when (target) {
+                    StaticBackdrop.Dashboard -> DashboardBackdrop(highlight, Modifier.fillMaxSize())
+                    is StaticBackdrop.Preset -> Box(Modifier.fillMaxSize().background(target.brush))
+                    is StaticBackdrop.Photo -> Image(target.bitmap, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                }
+                if (target != StaticBackdrop.Dashboard) WallpaperScrim(scrimMode)
+            }
+        }
     }
+    if (aerial != null || localVideo != null) WallpaperScrim(scrimMode)
 }
 
 private val wallpaperHttpClient: okhttp3.OkHttpClient by lazy {
@@ -426,10 +454,7 @@ private fun VideoWallpaper(
     val handleFirstFrame by rememberUpdatedState(onFirstFrame)
     val handleError by rememberUpdatedState(onError)
 
-    // Slow fondu: a clip is hidden until its FIRST FRAME is actually rendered
-    // (i.e. buffered enough to show), then fades up. On a source change the old
-    // clip fades out first, so rotations are a symmetric fade out → in instead
-    // of a hard cut or a half-buffered pop.
+    // Keep the cover up until the decoder renders a frame, then fade to the video.
     val alpha = remember { androidx.compose.animation.core.Animatable(0f) }
     var firstFrameGen by remember { mutableIntStateOf(0) }
 
@@ -530,7 +555,7 @@ private fun VideoWallpaper(
         val p = player ?: return@LaunchedEffect
         // Fade the current clip out before swapping (skipped on the first load, or
         // right after a rebuild, when the cover is already up).
-        if (alpha.value > 0f) alpha.animateTo(0f, tween(450))
+        if (alpha.value > 0f) alpha.animateTo(0f, tween(DashboardBackdropDurationMillis))
         val genBefore = firstFrameGen
         runCatching {
             p.setMediaItem(androidx.media3.common.MediaItem.fromUri(uri))
@@ -553,9 +578,9 @@ private fun VideoWallpaper(
             handleError()
         }
     }
-    // The new clip's first frame is on screen → fade it in slowly.
+    // The new clip's first frame is on screen, so it can fade in.
     LaunchedEffect(firstFrameGen) {
-        if (firstFrameGen > 0) alpha.animateTo(1f, tween(1100))
+        if (firstFrameGen > 0) alpha.animateTo(1f, tween(DashboardBackdropDurationMillis))
     }
     // SurfaceView, NOT TextureView: it's composited by the system (SurfaceFlinger)
     // on its own thread, so the video never stutters when the UI thread is busy

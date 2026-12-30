@@ -5,12 +5,20 @@ import android.media.tv.TvInputManager
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,6 +35,7 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -93,7 +102,15 @@ private const val DashboardColumns = 6
 private const val AddFavoriteKey = "add-favorites"
 private val DashboardGutter = 46.dp
 
-@OptIn(ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalFoundationApi::class)
+private object HomeRowScroll : BringIntoViewSpec {
+    override val scrollAnimationSpec = spring<Float>(stiffness = Spring.StiffnessHigh)
+
+    // Move the focused card to the start of the row, even when already visible.
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float) = offset
+}
+
+@OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @Composable
 internal fun Dashboard(
     config: LauncherConfig,
@@ -102,7 +119,7 @@ internal fun Dashboard(
     net: NetStatus,
     time: String,
     date: String,
-    wallpaper: (@Composable () -> Unit)?,
+    wallpaper: @Composable (Color?) -> Unit,
     onSettings: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -143,6 +160,9 @@ internal fun Dashboard(
         homeSelection == AddFavoriteKey -> null
         else -> favorites.firstOrNull { it.pkg == homeSelection } ?: favorites.firstOrNull()
     }
+    val homeFocusKey = featured?.pkg ?: AddFavoriteKey
+    val homeFocusIndex = homeApps.indexOfFirst { it.pkg == homeFocusKey }
+        .takeIf { it >= 0 } ?: homeApps.size
     val highlight = featured?.highlight?.takeIf { page == DashboardPage.Home && !picking }
 
     fun openPicker() {
@@ -200,7 +220,7 @@ internal fun Dashboard(
         }
     }
     LaunchedEffect(refocus, picking) {
-        if (!picking && page == DashboardPage.Home) homeRow.scrollToItem(0)
+        if (!picking && page == DashboardPage.Home) homeRow.scrollToItem(homeFocusIndex)
         withFrameNanos { }
         val hasBody = when {
             picking -> true
@@ -258,11 +278,7 @@ internal fun Dashboard(
             }
         },
     ) {
-        if (wallpaper == null) DashboardBackdrop(highlight, Modifier.fillMaxSize())
-        else {
-            wallpaper()
-            WallpaperScrim(config.scrimMode)
-        }
+        wallpaper(highlight)
 
         Column(Modifier.fillMaxSize().padding(horizontal = DashboardGutter)) {
             DashboardHeader(
@@ -273,7 +289,14 @@ internal fun Dashboard(
                     DashboardPage.Apps -> visibleApps.isNotEmpty()
                     DashboardPage.Inputs -> sources.isNotEmpty()
                 },
-                onPage = { page = it },
+                onPage = { next ->
+                    if (next == DashboardPage.Home && page != next &&
+                        homeRow.layoutInfo.visibleItemsInfo.none { it.key == homeFocusKey }
+                    ) {
+                        homeRow.requestScrollToItem(homeFocusIndex)
+                    }
+                    page = next
+                },
                 onSettings = onSettings,
             )
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
@@ -394,56 +417,65 @@ internal fun Dashboard(
                         }
                     }
                     else -> {
-                        LazyRow(
-                            modifier = Modifier.fillMaxWidth().padding(top = topOfCards),
-                            state = homeRow,
-                        ) {
-                            items(homeApps, key = { it.pkg }) { app ->
-                                val focusModifier = Modifier
-                                    .then(if (app.pkg == homeApps.firstOrNull()?.pkg) Modifier.focusRequester(bodyFocus) else Modifier)
-                                    .then(if (app.pkg == move?.pkg) Modifier.focusRequester(movingFocus) else Modifier)
-                                    .focusProperties {
-                                        up = headerFocus
-                                        down = if (move == null) openFocus else FocusRequester.Cancel
-                                    }
-                                DashboardTile(
-                                    label = app.label,
-                                    width = tileWidth,
-                                    onClick = { Actions.launchApp(context, app.pkg) },
-                                    modifier = Modifier.width(cell),
-                                    focusModifier = focusModifier,
-                                    color = app.tile,
-                                    onLongClick = { menu = OpenMenu(app, SystemClock.uptimeMillis()) },
-                                    onFocused = { homeSelection = app.pkg },
-                                    showLabel = config.showAppLabels,
-                                    moving = app.pkg == move?.pkg,
-                                ) { DashboardBanner(app) }
-                            }
-                            if (move == null) item(key = AddFavoriteKey) {
-                                DashboardTile(
-                                    label = stringResource(R.string.dashboard_add_apps),
-                                    width = tileWidth,
-                                    onClick = ::openPicker,
-                                    modifier = Modifier.width(cell),
-                                    focusModifier = Modifier.then(if (homeApps.isEmpty()) Modifier.focusRequester(bodyFocus) else Modifier)
-                                        .focusProperties { up = headerFocus; down = FocusRequester.Cancel },
-                                    color = Color.White.copy(alpha = .09f),
-                                    showLabel = false,
-                                    onFocused = { homeSelection = AddFavoriteKey },
-                                ) { DashboardPlus(Modifier.align(Alignment.Center)) }
+                        CompositionLocalProvider(LocalBringIntoViewSpec provides HomeRowScroll) {
+                            LazyRow(
+                                modifier = Modifier.fillMaxWidth().padding(top = topOfCards),
+                                state = homeRow,
+                                // Leave room for the last card to reach the same focus position.
+                                contentPadding = PaddingValues(end = maxWidth - cell),
+                            ) {
+                                items(homeApps, key = { it.pkg }) { app ->
+                                    val focusModifier = Modifier
+                                        .then(if (app.pkg == homeFocusKey) Modifier.focusRequester(bodyFocus) else Modifier)
+                                        .then(if (app.pkg == move?.pkg) Modifier.focusRequester(movingFocus) else Modifier)
+                                        .focusProperties {
+                                            up = headerFocus
+                                            down = if (move == null) openFocus else FocusRequester.Cancel
+                                            if (app.pkg == homeApps.firstOrNull()?.pkg) left = FocusRequester.Cancel
+                                        }
+                                    DashboardTile(
+                                        label = app.label,
+                                        width = tileWidth,
+                                        onClick = { Actions.launchApp(context, app.pkg) },
+                                        modifier = Modifier.width(cell),
+                                        focusModifier = focusModifier,
+                                        color = app.tile,
+                                        onLongClick = { menu = OpenMenu(app, SystemClock.uptimeMillis()) },
+                                        onFocused = { homeSelection = app.pkg },
+                                        showLabel = config.showAppLabels,
+                                        moving = app.pkg == move?.pkg,
+                                    ) { DashboardBanner(app) }
+                                }
+                                if (move == null) item(key = AddFavoriteKey) {
+                                    DashboardTile(
+                                        label = stringResource(R.string.dashboard_add_apps),
+                                        width = tileWidth,
+                                        onClick = ::openPicker,
+                                        modifier = Modifier.width(cell),
+                                        focusModifier = Modifier.then(if (homeFocusKey == AddFavoriteKey) Modifier.focusRequester(bodyFocus) else Modifier)
+                                            .focusProperties {
+                                                up = headerFocus
+                                                down = FocusRequester.Cancel
+                                                right = FocusRequester.Cancel
+                                                if (homeApps.isEmpty()) left = FocusRequester.Cancel
+                                            },
+                                        color = Color.White.copy(alpha = .09f),
+                                        showLabel = false,
+                                        onFocused = { homeSelection = AddFavoriteKey },
+                                    ) { DashboardPlus(Modifier.align(Alignment.Center)) }
+                                }
                             }
                         }
-                        if (featured != null) {
-                            val artwork = featured.icon ?: featured.banner
+                        Crossfade(
+                            targetState = featured?.let { it.icon ?: it.banner },
+                            modifier = Modifier.align(Alignment.BottomEnd)
+                                .padding(end = maxWidth * .10f, bottom = maxHeight * .17f)
+                                .size((maxWidth * .32f).coerceAtMost(maxHeight * .60f)),
+                            animationSpec = tween(DashboardBackdropDurationMillis),
+                            label = "Featured app artwork",
+                        ) { artwork ->
                             if (artwork != null) {
-                                Image(
-                                    artwork,
-                                    null,
-                                    Modifier.align(Alignment.BottomEnd)
-                                        .padding(end = maxWidth * .10f, bottom = maxHeight * .17f)
-                                        .size((maxWidth * .32f).coerceAtMost(maxHeight * .60f)),
-                                    contentScale = ContentScale.Fit,
-                                )
+                                Image(artwork, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
                             }
                         }
                         HomeDetails(
