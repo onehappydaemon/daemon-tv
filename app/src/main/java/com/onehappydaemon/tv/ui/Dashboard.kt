@@ -453,8 +453,6 @@ internal fun Dashboard(
                             }
                         }
                         else -> {
-                            // Keep a strip of the previous banner visible to the left of the heading.
-                            val cell = minOf(columnWidth, tileWidth + 30.dp)
                             val startInsetPx = with(LocalDensity.current) { DashboardGutter.roundToPx().toFloat() }
                             val scrollSpec = remember(startInsetPx) { HomeRowScroll(startInsetPx) }
                             CompositionLocalProvider(LocalBringIntoViewSpec provides scrollSpec) {
@@ -463,7 +461,7 @@ internal fun Dashboard(
                                     state = homeRow,
                                     contentPadding = PaddingValues(
                                         start = DashboardGutter,
-                                        end = maxWidth - DashboardGutter - cell,
+                                        end = maxWidth - DashboardGutter - columnWidth,
                                     ),
                                 ) {
                                     items(homeApps, key = { it.pkg }) { app ->
@@ -480,7 +478,7 @@ internal fun Dashboard(
                                             width = tileWidth,
                                             enabled = interactive,
                                             onClick = { Actions.launchApp(context, app.pkg) },
-                                            modifier = Modifier.width(cell),
+                                            modifier = Modifier.width(columnWidth),
                                             focusModifier = focusModifier,
                                             color = app.tile,
                                             onLongClick = { menu = OpenMenu(app, SystemClock.uptimeMillis()) },
@@ -495,7 +493,7 @@ internal fun Dashboard(
                                             width = tileWidth,
                                             enabled = interactive,
                                             onClick = ::openPicker,
-                                            modifier = Modifier.width(cell),
+                                            modifier = Modifier.width(columnWidth),
                                             focusModifier = Modifier.then(if (homeFocusKey == AddFavoriteKey) Modifier.focusRequester(shownBodyFocus) else Modifier)
                                                 .focusProperties {
                                                     up = shownHeaderFocus
