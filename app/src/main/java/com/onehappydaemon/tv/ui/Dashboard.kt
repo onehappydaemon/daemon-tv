@@ -46,6 +46,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -62,6 +63,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -84,6 +86,7 @@ import androidx.tv.material3.Text
 import com.onehappydaemon.tv.Actions
 import com.onehappydaemon.tv.R
 import com.onehappydaemon.tv.data.AppEntry
+import com.onehappydaemon.tv.data.AppRepository
 import com.onehappydaemon.tv.data.ConfigStore
 import com.onehappydaemon.tv.data.LauncherConfig
 import com.onehappydaemon.tv.data.NetStatus
@@ -508,11 +511,18 @@ internal fun Dashboard(
                                     }
                                 }
                             }
+                            val artworkSize = (contentWidth * .32f).coerceAtMost(maxHeight * .60f)
+                            val artworkSizePx = with(LocalDensity.current) { artworkSize.roundToPx() }
+                            val artwork by produceState<ImageBitmap?>(null, featured, artworkSizePx, context) {
+                                value = featured?.let { app ->
+                                    AppRepository.loadFeaturedIcon(context, app, artworkSizePx) ?: app.icon ?: app.banner
+                                }
+                            }
                             Crossfade(
-                                targetState = featured?.let { it.icon ?: it.banner },
+                                targetState = if (featured != null) artwork else null,
                                 modifier = Modifier.align(Alignment.BottomEnd)
                                     .padding(end = DashboardGutter + contentWidth * .10f, bottom = maxHeight * .17f)
-                                    .size((contentWidth * .32f).coerceAtMost(maxHeight * .60f)),
+                                    .size(artworkSize),
                                 animationSpec = tween(DashboardBackdropDurationMillis),
                                 label = "Featured app artwork",
                             ) { artwork ->

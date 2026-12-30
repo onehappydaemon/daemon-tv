@@ -4,7 +4,10 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.drawable.BitmapDrawable
 import android.os.Build
+import android.util.DisplayMetrics
+import android.util.LruCache
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -15,7 +18,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
 import java.io.File
+import kotlin.math.roundToInt
 
 /**
  * @Immutable lets Compose SKIP recomposing cards whose entry didn't change —
@@ -29,6 +34,8 @@ data class AppEntry(
     /** 16:9 leanback banner if the app ships one, pre-rasterized (drawable released) */
     val banner: ImageBitmap?,
     val icon: ImageBitmap?,
+    val iconPackage: String,
+    val iconResource: Int,
     /** Tile color precomputed at scan time — never hashed during composition. */
     val tile: Color,
     /** lastUpdateTime of the package — used to reuse entries across rescans. */
@@ -38,6 +45,12 @@ data class AppEntry(
 )
 
 object AppRepository {
+
+    private data class FeaturedIconKey(val pkg: String, val stamp: Long, val sizePx: Int)
+
+    private val featuredIcons = object : LruCache<FeaturedIconKey, Bitmap>(16 * 1024 * 1024) {
+        override fun sizeOf(key: FeaturedIconKey, value: Bitmap) = value.allocationByteCount
+    }
 
     /** Last successful scan — lets a relaunched activity render instantly. */
     @Volatile
@@ -52,6 +65,35 @@ object AppRepository {
     private val scanDispatcher = Dispatchers.IO.limitedParallelism(
         (Runtime.getRuntime().availableProcessors() - 1).coerceAtLeast(2)
     )
+
+    internal suspend fun loadFeaturedIcon(context: Context, app: AppEntry, sizePx: Int): ImageBitmap? =
+        withContext(scanDispatcher) {
+            if (app.iconResource == 0 || sizePx <= 0) return@withContext null
+            val key = FeaturedIconKey(app.pkg, app.stamp, sizePx)
+            featuredIcons.get(key)?.let { return@withContext it.asImageBitmap() }
+
+            val bitmap = runCatching {
+                val resources = context.packageManager.getResourcesForApplication(app.iconPackage)
+                val density = maxOf(DisplayMetrics.DENSITY_XXXHIGH, context.resources.displayMetrics.densityDpi)
+                val icon = resources.getDrawableForDensity(app.iconResource, density, null)
+                    ?: return@withContext null
+                val original = (icon as? BitmapDrawable)?.bitmap
+                val width = original?.width ?: icon.intrinsicWidth.coerceAtLeast(1)
+                val height = original?.height ?: icon.intrinsicHeight.coerceAtLeast(1)
+                val scale = sizePx.toFloat() / maxOf(width, height)
+
+                // Draw scalable resources at the display size and preserve smaller bitmaps as-is.
+                if (original != null && scale >= 1f) original else icon.toBitmap(
+                    (width * scale).roundToInt().coerceAtLeast(1),
+                    (height * scale).roundToInt().coerceAtLeast(1),
+                    Bitmap.Config.ARGB_8888,
+                )
+            }.getOrNull() ?: return@withContext null
+
+            bitmap.prepareToDraw()
+            featuredIcons.put(key, bitmap)
+            bitmap.asImageBitmap()
+        }
 
     suspend fun scan(context: Context): List<AppEntry> = coroutineScope {
         val pm = context.packageManager
@@ -125,6 +167,8 @@ object AppRepository {
                     label = runCatching { ri.loadLabel(pm)?.toString() }.getOrNull() ?: pkg,
                     banner = banner?.asImageBitmap(),
                     icon = icon?.asImageBitmap(),
+                    iconPackage = ri.resolvePackageName ?: pkg,
+                    iconResource = ri.iconResource,
                     tile = tile,
                     stamp = stamp,
                     description = runCatching { ai.applicationInfo.loadDescription(pm)?.toString() }
