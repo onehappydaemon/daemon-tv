@@ -452,7 +452,7 @@ internal fun Dashboard(
                             }
                         }
                         else -> {
-                            val startInset = maxOf(DashboardGutter + 36.dp, maxWidth * .085f)
+                            val startInset = maxOf(DashboardGutter + 22.dp, maxWidth * .07f)
                                 .coerceAtMost(maxWidth * .15f)
                             // Show a partial banner on each side when the row has more items.
                             val cell = (maxWidth - startInset) / (DashboardColumns - .5f)
