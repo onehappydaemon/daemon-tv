@@ -332,7 +332,8 @@ internal fun Dashboard(
                 val shownHeaderFocus = tabFocus.getValue(shownPage)
                 BoxWithConstraints(Modifier.fillMaxSize()) {
                     val contentWidth = maxWidth - DashboardGutter * 2
-                    val tileWidth = contentWidth / DashboardColumns * .82f
+                    val columnWidth = contentWidth / DashboardColumns
+                    val tileWidth = columnWidth * .82f
                     val topOfCards = 69.dp
                     val heading = when {
                         showingPicker -> R.string.dashboard_add_favorites
@@ -452,18 +453,18 @@ internal fun Dashboard(
                             }
                         }
                         else -> {
-                            val startInset = maxOf(DashboardGutter, maxWidth * .05f)
-                                .coerceAtMost(maxWidth * .15f)
-                            // Show a partial banner on each side when the row has more items.
-                            val cell = (maxWidth - startInset) / (DashboardColumns - .5f)
-                            val bannerWidth = cell * .82f
-                            val startInsetPx = with(LocalDensity.current) { startInset.roundToPx().toFloat() }
+                            // Keep a strip of the previous banner visible to the left of the heading.
+                            val cell = minOf(columnWidth, tileWidth + 30.dp)
+                            val startInsetPx = with(LocalDensity.current) { DashboardGutter.roundToPx().toFloat() }
                             val scrollSpec = remember(startInsetPx) { HomeRowScroll(startInsetPx) }
                             CompositionLocalProvider(LocalBringIntoViewSpec provides scrollSpec) {
                                 LazyRow(
                                     modifier = Modifier.fillMaxWidth().padding(top = topOfCards),
                                     state = homeRow,
-                                    contentPadding = PaddingValues(start = startInset, end = maxWidth - startInset - cell),
+                                    contentPadding = PaddingValues(
+                                        start = DashboardGutter,
+                                        end = maxWidth - DashboardGutter - cell,
+                                    ),
                                 ) {
                                     items(homeApps, key = { it.pkg }) { app ->
                                         val focusModifier = Modifier
@@ -476,7 +477,7 @@ internal fun Dashboard(
                                             }
                                         DashboardTile(
                                             label = app.label,
-                                            width = bannerWidth,
+                                            width = tileWidth,
                                             enabled = interactive,
                                             onClick = { Actions.launchApp(context, app.pkg) },
                                             modifier = Modifier.width(cell),
@@ -491,7 +492,7 @@ internal fun Dashboard(
                                     if (move == null) item(key = AddFavoriteKey) {
                                         DashboardTile(
                                             label = stringResource(R.string.dashboard_add_apps),
-                                            width = bannerWidth,
+                                            width = tileWidth,
                                             enabled = interactive,
                                             onClick = ::openPicker,
                                             modifier = Modifier.width(cell),

@@ -33,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
@@ -202,7 +203,7 @@ internal fun DashboardTile(
         label = "Banner focus",
     )
     var menuOpenedAt by remember { mutableLongStateOf(-1L) }
-    Box(modifier.height(tileHeight * 1.2f + 23.dp)) {
+    Box(modifier.height(tileHeight * 1.2f + 23.dp).zIndex(if (focused) 1f else 0f)) {
         Surface(
             enabled = enabled,
             onClick = {
