@@ -5,10 +5,16 @@ import android.media.tv.TvInputManager
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.Spring
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -50,6 +56,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -62,12 +69,14 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Icon
@@ -100,14 +109,15 @@ private data class OpenMenu(val app: AppEntry, val heldAt: Long?)
 
 private const val DashboardColumns = 6
 private const val AddFavoriteKey = "add-favorites"
+private const val TabTransitionDurationMillis = 230
 private val DashboardGutter = 46.dp
 
 @OptIn(ExperimentalFoundationApi::class)
-private object HomeRowScroll : BringIntoViewSpec {
-    override val scrollAnimationSpec = spring<Float>(stiffness = Spring.StiffnessHigh)
+private class HomeRowScroll(private val startInsetPx: Float) : BringIntoViewSpec {
+    override val scrollAnimationSpec = spring<Float>(stiffness = 6_500f)
 
-    // Move the focused card to the start of the row, even when already visible.
-    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float) = offset
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float) =
+        offset - startInsetPx
 }
 
 @OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
@@ -134,7 +144,8 @@ internal fun Dashboard(
     var homeSelection by rememberSaveable { mutableStateOf<String?>(null) }
     var sources by remember { mutableStateOf(emptyList<TvSource>()) }
     var refocus by remember { mutableIntStateOf(0) }
-    val bodyFocus = remember { FocusRequester() }
+    val bodyFocusByPage = remember { DashboardPage.entries.associateWith { FocusRequester() } }
+    val bodyFocus = bodyFocusByPage.getValue(page)
     val movingFocus = remember { FocusRequester() }
     val openFocus = remember { FocusRequester() }
     val tabFocus = remember { DashboardPage.entries.associateWith { FocusRequester() } }
@@ -280,14 +291,16 @@ internal fun Dashboard(
     ) {
         wallpaper(highlight)
 
-        Column(Modifier.fillMaxSize().padding(horizontal = DashboardGutter)) {
+        Column(Modifier.fillMaxSize()) {
             DashboardHeader(
-                page, tabFocus, bodyFocus, config, net, time, date,
+                page, tabFocus, bodyFocusByPage, config, net, time, date,
                 enabled = !picking && move == null,
-                hasBody = when (page) {
-                    DashboardPage.Home -> true
-                    DashboardPage.Apps -> visibleApps.isNotEmpty()
-                    DashboardPage.Inputs -> sources.isNotEmpty()
+                hasBody = { tab ->
+                    when (tab) {
+                        DashboardPage.Home -> true
+                        DashboardPage.Apps -> visibleApps.isNotEmpty()
+                        DashboardPage.Inputs -> sources.isNotEmpty()
+                    }
                 },
                 onPage = { next ->
                     if (next == DashboardPage.Home && page != next &&
@@ -298,206 +311,238 @@ internal fun Dashboard(
                     page = next
                 },
                 onSettings = onSettings,
+                modifier = Modifier.padding(horizontal = DashboardGutter),
             )
-            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
-                val cell = maxWidth / DashboardColumns
-                val tileWidth = cell * .82f
-                val topOfCards = 69.dp
-                val heading = when {
-                    picking -> R.string.dashboard_add_favorites
-                    page == DashboardPage.Home -> R.string.dashboard_favorites
-                    page == DashboardPage.Apps -> R.string.cat_all_apps
-                    else -> R.string.dashboard_signal_sources
-                }
-                Row(
-                    Modifier.fillMaxWidth().height(topOfCards),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(32.dp),
-                ) {
-                    Text(stringResource(heading), color = Color.White, fontSize = 20.sp)
-                    if (move != null) {
-                        Text(
-                            stringResource(R.string.dashboard_moving),
-                            Modifier.background(Color.White.copy(alpha = .10f), RoundedCornerShape(30.dp))
-                                .padding(horizontal = 14.dp, vertical = 5.dp),
-                            color = DashboardMuted,
-                            fontSize = 15.sp,
-                        )
+            val slideDistance = with(LocalDensity.current) { 24.dp.roundToPx() }
+            AnimatedContent(
+                targetState = page,
+                modifier = Modifier.fillMaxWidth().weight(1f).clipToBounds(),
+                transitionSpec = {
+                    val direction = if (targetState.ordinal > initialState.ordinal) 1 else -1
+                    val motion = tween<IntOffset>(TabTransitionDurationMillis)
+                    val fade = tween<Float>(TabTransitionDurationMillis)
+                    (slideInHorizontally(motion) { direction * slideDistance } + fadeIn(fade)) togetherWith
+                        (slideOutHorizontally(motion) { -direction * slideDistance } + fadeOut(fade))
+                },
+                label = "Dashboard tabs",
+            ) { shownPage ->
+                val interactive = shownPage == page
+                val showingPicker = shownPage == DashboardPage.Home && picking
+                val shownBodyFocus = bodyFocusByPage.getValue(shownPage)
+                val shownHeaderFocus = tabFocus.getValue(shownPage)
+                BoxWithConstraints(Modifier.fillMaxSize()) {
+                    val contentWidth = maxWidth - DashboardGutter * 2
+                    val tileWidth = contentWidth / DashboardColumns * .82f
+                    val topOfCards = 69.dp
+                    val heading = when {
+                        showingPicker -> R.string.dashboard_add_favorites
+                        shownPage == DashboardPage.Home -> R.string.dashboard_favorites
+                        shownPage == DashboardPage.Apps -> R.string.cat_all_apps
+                        else -> R.string.dashboard_signal_sources
                     }
-                }
-                when {
-                    picking || page == DashboardPage.Apps -> {
-                        Column(
-                            Modifier.fillMaxSize()
-                                .padding(top = topOfCards, bottom = if (picking) DashboardFooterInset else 56.dp),
-                        ) {
-                            if (visibleApps.isEmpty()) {
-                                Text(stringResource(R.string.dashboard_no_apps), Modifier.weight(1f), color = DashboardMuted, fontSize = 20.sp)
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = DashboardGutter).height(topOfCards),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(32.dp),
+                    ) {
+                        Text(stringResource(heading), color = Color.White, fontSize = 20.sp)
+                        if (move != null) {
+                            Text(
+                                stringResource(R.string.dashboard_moving),
+                                Modifier.background(Color.White.copy(alpha = .10f), RoundedCornerShape(30.dp))
+                                    .padding(horizontal = 14.dp, vertical = 5.dp),
+                                color = DashboardMuted,
+                                fontSize = 15.sp,
+                            )
+                        }
+                    }
+                    when {
+                        showingPicker || shownPage == DashboardPage.Apps -> {
+                            Column(
+                                Modifier.fillMaxSize().padding(horizontal = DashboardGutter)
+                                    .padding(top = topOfCards, bottom = if (showingPicker) DashboardFooterInset else 56.dp),
+                            ) {
+                                if (visibleApps.isEmpty()) {
+                                    Text(stringResource(R.string.dashboard_no_apps), Modifier.weight(1f), color = DashboardMuted, fontSize = 20.sp)
+                                } else {
+                                    LazyVerticalGrid(
+                                        columns = GridCells.Fixed(DashboardColumns),
+                                        modifier = Modifier.fillMaxWidth().weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(5.dp),
+                                    ) {
+                                        itemsIndexed(visibleApps, key = { _, app -> app.pkg }) { index, app ->
+                                            val pinned = app.pkg in favoritePackages
+                                            val focusModifier = Modifier
+                                                .then(if (index == 0) Modifier.focusRequester(shownBodyFocus) else Modifier)
+                                                .focusProperties {
+                                                    if (index < DashboardColumns) up = if (showingPicker) FocusRequester.Cancel else shownHeaderFocus
+                                                }
+                                            DashboardTile(
+                                                label = app.label,
+                                                enabled = interactive,
+                                                width = tileWidth,
+                                                onClick = {
+                                                    if (!showingPicker) Actions.launchApp(context, app.pkg)
+                                                    else if (!pinned) {
+                                                        pending = if (app.pkg in picked) pending - app.pkg else pending + app.pkg
+                                                    }
+                                                },
+                                                focusModifier = focusModifier,
+                                                onLongClick = if (showingPicker) null else {
+                                                    { menu = OpenMenu(app, SystemClock.uptimeMillis()) }
+                                                },
+                                                color = app.tile,
+                                                showLabel = config.showAppLabels,
+                                                selection = if (showingPicker) pinned || app.pkg in picked else null,
+                                            ) { DashboardBanner(app) }
+                                        }
+                                    }
+                                }
+                                if (showingPicker) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                        DashboardPill(
+                                            stringResource(R.string.dashboard_add_count, picked.size),
+                                            onClick = { addFavorites(picked); closePicker() },
+                                            enabled = interactive && picked.isNotEmpty(),
+                                        )
+                                        DashboardPill(
+                                            stringResource(R.string.cancel),
+                                            onClick = ::closePicker,
+                                            enabled = interactive,
+                                            modifier = if (visibleApps.isEmpty()) Modifier.focusRequester(shownBodyFocus) else Modifier,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        shownPage == DashboardPage.Inputs -> {
+                            if (sources.isEmpty()) {
+                                Text(
+                                    stringResource(R.string.dashboard_no_inputs),
+                                    Modifier.padding(start = DashboardGutter, top = topOfCards),
+                                    color = DashboardMuted,
+                                    fontSize = 20.sp,
+                                )
                             } else {
                                 LazyVerticalGrid(
-                                    columns = GridCells.Fixed(DashboardColumns),
-                                    modifier = Modifier.fillMaxWidth().weight(1f),
+                                    GridCells.Fixed(DashboardColumns),
+                                    Modifier.fillMaxSize().padding(horizontal = DashboardGutter)
+                                        .padding(top = topOfCards, bottom = 56.dp),
                                     verticalArrangement = Arrangement.spacedBy(5.dp),
                                 ) {
-                                    itemsIndexed(visibleApps, key = { _, app -> app.pkg }) { index, app ->
-                                        val pinned = app.pkg in favoritePackages
+                                    itemsIndexed(sources, key = { _, source -> source.id }) { index, source ->
+                                        val label = source.label.ifBlank {
+                                            when (source.type) {
+                                                TvInputInfo.TYPE_HDMI -> "HDMI"
+                                                TvInputInfo.TYPE_COMPOSITE, TvInputInfo.TYPE_COMPONENT -> "AV"
+                                                else -> stringResource(R.string.dashboard_tv)
+                                            }
+                                        }
+                                        DashboardTile(
+                                            label = label,
+                                            enabled = interactive,
+                                            width = tileWidth,
+                                            onClick = { activateInput(source) },
+                                            focusModifier = Modifier.then(if (index == 0) Modifier.focusRequester(shownBodyFocus) else Modifier)
+                                                .focusProperties { if (index < DashboardColumns) up = shownHeaderFocus },
+                                            color = DashboardPanel.copy(alpha = .86f),
+                                        ) { SourceTile(source, label) }
+                                    }
+                                }
+                            }
+                        }
+                        else -> {
+                            val startInset = maxOf(DashboardGutter + 36.dp, maxWidth * .085f)
+                                .coerceAtMost(maxWidth * .15f)
+                            // Show a partial banner on each side when the row has more items.
+                            val cell = (maxWidth - startInset) / (DashboardColumns - .5f)
+                            val bannerWidth = cell * .82f
+                            val startInsetPx = with(LocalDensity.current) { startInset.roundToPx().toFloat() }
+                            val scrollSpec = remember(startInsetPx) { HomeRowScroll(startInsetPx) }
+                            CompositionLocalProvider(LocalBringIntoViewSpec provides scrollSpec) {
+                                LazyRow(
+                                    modifier = Modifier.fillMaxWidth().padding(top = topOfCards),
+                                    state = homeRow,
+                                    contentPadding = PaddingValues(start = startInset, end = maxWidth - startInset - cell),
+                                ) {
+                                    items(homeApps, key = { it.pkg }) { app ->
                                         val focusModifier = Modifier
-                                            .then(if (index == 0) Modifier.focusRequester(bodyFocus) else Modifier)
+                                            .then(if (app.pkg == homeFocusKey) Modifier.focusRequester(shownBodyFocus) else Modifier)
+                                            .then(if (app.pkg == move?.pkg) Modifier.focusRequester(movingFocus) else Modifier)
                                             .focusProperties {
-                                                if (index < DashboardColumns) up = if (picking) FocusRequester.Cancel else headerFocus
+                                                up = shownHeaderFocus
+                                                down = if (move == null) openFocus else FocusRequester.Cancel
+                                                if (app.pkg == homeApps.firstOrNull()?.pkg) left = FocusRequester.Cancel
                                             }
                                         DashboardTile(
                                             label = app.label,
-                                            width = tileWidth,
-                                            onClick = {
-                                                if (!picking) Actions.launchApp(context, app.pkg)
-                                                else if (!pinned) {
-                                                    pending = if (app.pkg in picked) pending - app.pkg else pending + app.pkg
-                                                }
-                                            },
+                                            width = bannerWidth,
+                                            enabled = interactive,
+                                            onClick = { Actions.launchApp(context, app.pkg) },
+                                            modifier = Modifier.width(cell),
                                             focusModifier = focusModifier,
-                                            onLongClick = if (picking) null else {
-                                                { menu = OpenMenu(app, SystemClock.uptimeMillis()) }
-                                            },
                                             color = app.tile,
+                                            onLongClick = { menu = OpenMenu(app, SystemClock.uptimeMillis()) },
+                                            onFocused = { homeSelection = app.pkg },
                                             showLabel = config.showAppLabels,
-                                            selection = if (picking) pinned || app.pkg in picked else null,
+                                            moving = app.pkg == move?.pkg,
                                         ) { DashboardBanner(app) }
                                     }
-                                }
-                            }
-                            if (picking) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                                    DashboardPill(
-                                        stringResource(R.string.dashboard_add_count, picked.size),
-                                        onClick = { addFavorites(picked); closePicker() },
-                                        enabled = picked.isNotEmpty(),
-                                    )
-                                    DashboardPill(
-                                        stringResource(R.string.cancel),
-                                        onClick = ::closePicker,
-                                        modifier = if (visibleApps.isEmpty()) Modifier.focusRequester(bodyFocus) else Modifier,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    page == DashboardPage.Inputs -> {
-                        if (sources.isEmpty()) {
-                            Text(
-                                stringResource(R.string.dashboard_no_inputs),
-                                Modifier.padding(top = topOfCards),
-                                color = DashboardMuted,
-                                fontSize = 20.sp,
-                            )
-                        } else {
-                            LazyVerticalGrid(
-                                GridCells.Fixed(DashboardColumns),
-                                Modifier.fillMaxSize().padding(top = topOfCards, bottom = 56.dp),
-                                verticalArrangement = Arrangement.spacedBy(5.dp),
-                            ) {
-                                itemsIndexed(sources, key = { _, source -> source.id }) { index, source ->
-                                    val label = source.label.ifBlank {
-                                        when (source.type) {
-                                            TvInputInfo.TYPE_HDMI -> "HDMI"
-                                            TvInputInfo.TYPE_COMPOSITE, TvInputInfo.TYPE_COMPONENT -> "AV"
-                                            else -> stringResource(R.string.dashboard_tv)
-                                        }
+                                    if (move == null) item(key = AddFavoriteKey) {
+                                        DashboardTile(
+                                            label = stringResource(R.string.dashboard_add_apps),
+                                            width = bannerWidth,
+                                            enabled = interactive,
+                                            onClick = ::openPicker,
+                                            modifier = Modifier.width(cell),
+                                            focusModifier = Modifier.then(if (homeFocusKey == AddFavoriteKey) Modifier.focusRequester(shownBodyFocus) else Modifier)
+                                                .focusProperties {
+                                                    up = shownHeaderFocus
+                                                    down = FocusRequester.Cancel
+                                                    right = FocusRequester.Cancel
+                                                    if (homeApps.isEmpty()) left = FocusRequester.Cancel
+                                                },
+                                            color = Color.White.copy(alpha = .09f),
+                                            showLabel = false,
+                                            onFocused = { homeSelection = AddFavoriteKey },
+                                        ) { DashboardPlus(Modifier.align(Alignment.Center)) }
                                     }
-                                    DashboardTile(
-                                        label = label,
-                                        width = tileWidth,
-                                        onClick = { activateInput(source) },
-                                        focusModifier = Modifier.then(if (index == 0) Modifier.focusRequester(bodyFocus) else Modifier)
-                                            .focusProperties { if (index < DashboardColumns) up = headerFocus },
-                                        color = DashboardPanel.copy(alpha = .86f),
-                                    ) { SourceTile(source, label) }
                                 }
                             }
+                            Crossfade(
+                                targetState = featured?.let { it.icon ?: it.banner },
+                                modifier = Modifier.align(Alignment.BottomEnd)
+                                    .padding(end = DashboardGutter + contentWidth * .10f, bottom = maxHeight * .17f)
+                                    .size((contentWidth * .32f).coerceAtMost(maxHeight * .60f)),
+                                animationSpec = tween(DashboardBackdropDurationMillis),
+                                label = "Featured app artwork",
+                            ) { artwork ->
+                                if (artwork != null) {
+                                    Image(artwork, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+                                }
+                            }
+                            HomeDetails(
+                                app = featured,
+                                empty = favorites.isEmpty(),
+                                canAdd = canAdd,
+                                move = move,
+                                openFocus = openFocus,
+                                enabled = interactive,
+                                onOpen = { featured?.let { Actions.launchApp(context, it.pkg) } },
+                                onMenu = { featured?.let { menu = OpenMenu(it, null) } },
+                                modifier = Modifier.align(Alignment.BottomStart)
+                                    .padding(start = DashboardGutter, bottom = DashboardFooterInset)
+                                    .width(contentWidth * .52f),
+                            )
                         }
                     }
-                    else -> {
-                        CompositionLocalProvider(LocalBringIntoViewSpec provides HomeRowScroll) {
-                            LazyRow(
-                                modifier = Modifier.fillMaxWidth().padding(top = topOfCards),
-                                state = homeRow,
-                                // Leave room for the last card to reach the same focus position.
-                                contentPadding = PaddingValues(end = maxWidth - cell),
-                            ) {
-                                items(homeApps, key = { it.pkg }) { app ->
-                                    val focusModifier = Modifier
-                                        .then(if (app.pkg == homeFocusKey) Modifier.focusRequester(bodyFocus) else Modifier)
-                                        .then(if (app.pkg == move?.pkg) Modifier.focusRequester(movingFocus) else Modifier)
-                                        .focusProperties {
-                                            up = headerFocus
-                                            down = if (move == null) openFocus else FocusRequester.Cancel
-                                            if (app.pkg == homeApps.firstOrNull()?.pkg) left = FocusRequester.Cancel
-                                        }
-                                    DashboardTile(
-                                        label = app.label,
-                                        width = tileWidth,
-                                        onClick = { Actions.launchApp(context, app.pkg) },
-                                        modifier = Modifier.width(cell),
-                                        focusModifier = focusModifier,
-                                        color = app.tile,
-                                        onLongClick = { menu = OpenMenu(app, SystemClock.uptimeMillis()) },
-                                        onFocused = { homeSelection = app.pkg },
-                                        showLabel = config.showAppLabels,
-                                        moving = app.pkg == move?.pkg,
-                                    ) { DashboardBanner(app) }
-                                }
-                                if (move == null) item(key = AddFavoriteKey) {
-                                    DashboardTile(
-                                        label = stringResource(R.string.dashboard_add_apps),
-                                        width = tileWidth,
-                                        onClick = ::openPicker,
-                                        modifier = Modifier.width(cell),
-                                        focusModifier = Modifier.then(if (homeFocusKey == AddFavoriteKey) Modifier.focusRequester(bodyFocus) else Modifier)
-                                            .focusProperties {
-                                                up = headerFocus
-                                                down = FocusRequester.Cancel
-                                                right = FocusRequester.Cancel
-                                                if (homeApps.isEmpty()) left = FocusRequester.Cancel
-                                            },
-                                        color = Color.White.copy(alpha = .09f),
-                                        showLabel = false,
-                                        onFocused = { homeSelection = AddFavoriteKey },
-                                    ) { DashboardPlus(Modifier.align(Alignment.Center)) }
-                                }
-                            }
-                        }
-                        Crossfade(
-                            targetState = featured?.let { it.icon ?: it.banner },
-                            modifier = Modifier.align(Alignment.BottomEnd)
-                                .padding(end = maxWidth * .10f, bottom = maxHeight * .17f)
-                                .size((maxWidth * .32f).coerceAtMost(maxHeight * .60f)),
-                            animationSpec = tween(DashboardBackdropDurationMillis),
-                            label = "Featured app artwork",
-                        ) { artwork ->
-                            if (artwork != null) {
-                                Image(artwork, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
-                            }
-                        }
-                        HomeDetails(
-                            app = featured,
-                            empty = favorites.isEmpty(),
-                            canAdd = canAdd,
-                            move = move,
-                            openFocus = openFocus,
-                            onOpen = { featured?.let { Actions.launchApp(context, it.pkg) } },
-                            onMenu = { featured?.let { menu = OpenMenu(it, null) } },
-                            modifier = Modifier.align(Alignment.BottomStart).padding(bottom = DashboardFooterInset)
-                                .width(maxWidth * .52f),
-                        )
-                    }
+                    if (menu == null) Footer(
+                        shownPage, showingPicker, move != null, favorites.isEmpty(), featured != null,
+                        Modifier.align(Alignment.BottomEnd).padding(end = DashboardGutter, bottom = DashboardFooterInset),
+                    )
                 }
             }
         }
-
-        if (menu == null) Footer(
-            page, picking, move != null, favorites.isEmpty(), featured != null,
-            Modifier.align(Alignment.BottomEnd).padding(end = DashboardGutter, bottom = DashboardFooterInset),
-        )
 
         menu?.let { opened ->
             val app = opened.app
@@ -529,46 +574,53 @@ internal fun Dashboard(
 private fun DashboardHeader(
     page: DashboardPage,
     tabFocus: Map<DashboardPage, FocusRequester>,
-    bodyFocus: FocusRequester,
+    bodyFocusByPage: Map<DashboardPage, FocusRequester>,
     config: LauncherConfig,
     net: NetStatus,
     time: String,
     date: String,
     enabled: Boolean,
-    hasBody: Boolean,
+    hasBody: (DashboardPage) -> Boolean,
     onPage: (DashboardPage) -> Unit,
     onSettings: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     Row(
-        Modifier.fillMaxWidth().height(60.dp),
+        modifier.fillMaxWidth().height(60.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(28.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
             DashboardPage.entries.forEach { tab ->
                 val active = tab == page
+                val bodyFocus = bodyFocusByPage.getValue(tab)
                 var focused by remember { mutableStateOf(false) }
+                val fill by animateColorAsState(
+                    if (focused) Color(0xE6484B5A) else Color.Transparent,
+                    animationSpec = tween(DashboardFocusDurationMillis),
+                    label = "Tab focus",
+                )
                 DashboardButton(
-                    onClick = { onPage(tab); runCatching { bodyFocus.requestFocus() } },
+                    onClick = {
+                        onPage(tab)
+                        if (hasBody(tab)) runCatching { bodyFocus.requestFocus() }
+                    },
                     modifier = Modifier.focusRequester(tabFocus.getValue(tab))
-                        .focusProperties { if (hasBody) down = bodyFocus }
+                        .focusProperties { if (hasBody(tab)) down = bodyFocus }
                         .onFocusChanged {
                             focused = it.isFocused
                             if (focused) onPage(tab)
                         }
                         .semantics { selected = active },
                     enabled = enabled,
-                    background = if (focused) Color.White.copy(alpha = .13f) else Color.Transparent,
+                    background = fill,
+                    focusedBackground = fill,
                 ) {
                     Text(
                         stringResource(tab.label),
-                        Modifier.padding(horizontal = 7.dp, vertical = 7.dp),
-                        color = when {
-                            focused -> DashboardPanel
-                            active -> Color.White
-                            else -> DashboardMuted
-                        },
+                        Modifier.padding(horizontal = 17.dp, vertical = 7.dp),
+                        color = if (focused || active) Color.White else DashboardMuted,
                         fontSize = 19.sp,
                         fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
                     )
@@ -622,6 +674,7 @@ private fun HomeDetails(
     canAdd: Boolean,
     move: FavoriteMove?,
     openFocus: FocusRequester,
+    enabled: Boolean,
     onOpen: () -> Unit,
     onMenu: () -> Unit,
     modifier: Modifier,
@@ -669,8 +722,8 @@ private fun HomeDetails(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                DashboardPill(stringResource(R.string.menu_open), onOpen, Modifier.focusRequester(openFocus))
-                DashboardButton(onMenu, Modifier.size(45.dp)) {
+                DashboardPill(stringResource(R.string.menu_open), onOpen, Modifier.focusRequester(openFocus), enabled = enabled)
+                DashboardButton(onMenu, Modifier.size(45.dp), enabled = enabled) {
                     Icon(AppIcons.More, stringResource(R.string.dashboard_actions), Modifier.align(Alignment.Center).size(21.dp))
                 }
             }

@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
@@ -75,8 +76,8 @@ import kotlin.math.max
 internal val DashboardMuted = Color(0xFFC4C5D0)
 internal val DashboardPanel = Color(0xFF171A25)
 internal val DashboardFooterInset = 31.dp
-internal const val DashboardBackdropDurationMillis = 180
-private const val TileFocusDurationMillis = 130
+internal const val DashboardBackdropDurationMillis = 210
+internal const val DashboardFocusDurationMillis = 155
 private val DashboardFocus = Color(0xFFE8E9EF)
 private val DashboardInk = Color(0xFF171A25)
 
@@ -140,17 +141,20 @@ internal fun DashboardButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     background: Color = Color.White.copy(alpha = .12f),
+    focusedBackground: Color = DashboardFocus,
     content: @Composable BoxScope.() -> Unit,
 ) {
     Surface(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.semantics { role = Role.Button },
+        modifier = modifier
+            .focusProperties { if (!enabled) canFocus = false }
+            .semantics { role = Role.Button },
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(40.dp)),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = background,
-            focusedContainerColor = DashboardFocus,
-            pressedContainerColor = DashboardFocus,
+            focusedContainerColor = focusedBackground,
+            pressedContainerColor = focusedBackground,
             contentColor = Color.White,
             focusedContentColor = DashboardInk,
             pressedContentColor = DashboardInk,
@@ -179,6 +183,7 @@ internal fun DashboardTile(
     width: Dp,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     focusModifier: Modifier = Modifier,
     color: Color = DashboardPanel,
     onLongClick: (() -> Unit)? = null,
@@ -193,12 +198,13 @@ internal fun DashboardTile(
     var focused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
         targetValue = if (focused) 1.2f else 1f,
-        animationSpec = tween(TileFocusDurationMillis),
+        animationSpec = tween(DashboardFocusDurationMillis),
         label = "Banner focus",
     )
     var menuOpenedAt by remember { mutableLongStateOf(-1L) }
     Box(modifier.height(tileHeight * 1.2f + 23.dp)) {
         Surface(
+            enabled = enabled,
             onClick = {
                 // A hold can transfer focus to the dialog before the card sees the release.
                 if (menuOpenedAt < 0) onClick()
@@ -211,6 +217,7 @@ internal fun DashboardTile(
                 }
             },
             modifier = focusModifier
+                .focusProperties { if (!enabled) canFocus = false }
                 .onFocusChanged {
                     focused = it.isFocused
                     if (focused) onFocused()
@@ -240,6 +247,7 @@ internal fun DashboardTile(
                 containerColor = color,
                 focusedContainerColor = color,
                 pressedContainerColor = color,
+                disabledContainerColor = color,
             ),
             border = ClickableSurfaceDefaults.border(
                 focusedBorder = Border(BorderStroke(1.dp, Color.White.copy(alpha = .50f)), shape = shape),
@@ -251,8 +259,8 @@ internal fun DashboardTile(
         AnimatedVisibility(
             visible = focused && (showLabel || moving),
             modifier = Modifier.padding(top = tileHeight * 1.2f + 2.dp).width(width * 1.2f),
-            enter = fadeIn(tween(TileFocusDurationMillis)),
-            exit = fadeOut(tween(TileFocusDurationMillis)),
+            enter = fadeIn(tween(DashboardFocusDurationMillis)),
+            exit = fadeOut(tween(DashboardFocusDurationMillis)),
         ) {
             Box(Modifier.fillMaxWidth()) {
                 if (moving) {
