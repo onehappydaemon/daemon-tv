@@ -399,12 +399,6 @@ internal fun DashboardMenu(
                     }
                 }
             }
-            DashboardHints(
-                "↑ ↓" to stringResource(R.string.dashboard_choose),
-                "OK" to stringResource(R.string.dashboard_confirm),
-                "↩" to stringResource(R.string.menu_close),
-                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 46.dp, bottom = DashboardFooterInset),
-            )
         }
         LaunchedEffect(Unit) { firstItem.requestFocus() }
     }

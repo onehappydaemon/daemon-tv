@@ -535,9 +535,15 @@ internal fun Dashboard(
                             )
                         }
                     }
-                    if (menu == null) Footer(
-                        shownPage, showingPicker, move != null, favorites.isEmpty(), featured != null,
-                        Modifier.align(Alignment.BottomEnd).padding(end = DashboardGutter, bottom = DashboardFooterInset),
+                    Footer(
+                        page = shownPage,
+                        picking = showingPicker,
+                        moving = move != null,
+                        empty = favorites.isEmpty(),
+                        featured = featured != null,
+                        menuOpen = menu != null,
+                        modifier = Modifier.align(Alignment.BottomEnd)
+                            .padding(end = DashboardGutter, bottom = DashboardFooterInset),
                     )
                 }
             }
@@ -775,10 +781,16 @@ private fun Footer(
     moving: Boolean,
     empty: Boolean,
     featured: Boolean,
+    menuOpen: Boolean,
     modifier: Modifier,
 ) {
     val choose = stringResource(R.string.dashboard_choose)
     val hints = when {
+        menuOpen -> arrayOf(
+            "↑ ↓" to choose,
+            "OK" to stringResource(R.string.dashboard_confirm),
+            "↩" to stringResource(R.string.menu_close),
+        )
         picking -> arrayOf(
             "← ↑ ↓ →" to choose,
             "OK" to stringResource(R.string.dashboard_mark),
