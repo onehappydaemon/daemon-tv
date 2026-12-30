@@ -21,12 +21,11 @@
     <string name="menu_hide">Скрыть из лаунчера</string>
     <string name="menu_unhide">Показать</string>
     <string name="menu_close">Закрыть</string>
-    <string name="menu_app_info">О приложении</string>
     <string name="menu_uninstall">Удалить</string>
 
     <string name="toast_cannot_open">Не удалось открыть приложение</string>
-    <string name="toast_choose_app_in_settings">Выберите приложение в настройках устройства</string>
-    <string name="toast_app_info_unavailable">Сведения о приложении недоступны на этом телевизоре</string>
+    <string name="toast_uninstall_xiaomi_system_app">Xiaomi разрешает удалять системные приложения только через ТВ-менеджер</string>
+    <string name="toast_uninstall_unavailable">Не удалось открыть экран удаления</string>
     <string name="toast_network_settings_unavailable">Настройки сети недоступны на этом телевизоре</string>
     <string name="toast_no_launchable">У приложения нет запускаемого экрана</string>
     <string name="toast_no_picker">Нет доступного выбора файлов</string>
@@ -36,7 +35,7 @@
     <string name="group_appearance">Оформление</string>
     <string name="group_system">Система</string>
     <string name="item_app">Приложения</string>
-    <string name="item_app_sub">Запустить любое приложение, открыть его страницу информации</string>
+    <string name="item_app_sub">Запуск, скрытие и удаление приложений</string>
     <string name="item_launcher_settings">Настройки лаунчера</string>
     <string name="item_launcher_settings_sub">Язык, сохранение и восстановление</string>
     <string name="item_save_config">Сохранить конфигурацию</string>
@@ -55,7 +54,7 @@
     <string name="item_about">О программе</string>
 
 
-    <string name="app_hint">OK запускает · ⓘ инфо · корзина удаляет</string>
+    <string name="app_hint">OK запускает · корзина удаляет</string>
     <string name="hidden_tag">скрыто</string>
 
 

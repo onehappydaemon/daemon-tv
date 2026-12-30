@@ -28,13 +28,12 @@
     <string name="menu_hide">Hide from launcher</string>
     <string name="menu_unhide">Unhide</string>
     <string name="menu_close">Close</string>
-    <string name="menu_app_info">App info</string>
     <string name="menu_uninstall">Uninstall</string>
 
     <!-- Toasts -->
     <string name="toast_cannot_open">Could not open app</string>
-    <string name="toast_choose_app_in_settings">Select the app in device settings</string>
-    <string name="toast_app_info_unavailable">App info is unavailable on this TV</string>
+    <string name="toast_uninstall_xiaomi_system_app">Xiaomi only allows TV Manager to uninstall system apps</string>
+    <string name="toast_uninstall_unavailable">Could not open the uninstall screen</string>
     <string name="toast_network_settings_unavailable">Network settings are unavailable on this TV</string>
     <string name="toast_no_launchable">App has no launchable screen</string>
     <string name="toast_no_picker">No file picker app available</string>
@@ -45,7 +44,7 @@
     <string name="group_appearance">Appearance</string>
     <string name="group_system">System</string>
     <string name="item_app">Apps</string>
-    <string name="item_app_sub">Launch any app, open its info page</string>
+    <string name="item_app_sub">Launch, hide or uninstall apps</string>
     <string name="item_launcher_settings">Launcher settings</string>
     <string name="item_launcher_settings_sub">Language, save and restore your setup</string>
     <string name="item_device_settings">Device settings</string>
@@ -71,7 +70,7 @@
     <string name="ui_scale_auto_sub">Compacts high-DPI TVs so the interface reads the same on every device</string>
 
     <!-- Settings: app list -->
-    <string name="app_hint">OK launches · ⓘ app info · bin uninstalls</string>
+    <string name="app_hint">OK launches · bin uninstalls</string>
     <string name="hidden_tag">hidden</string>
 
     <!-- Settings: sections -->

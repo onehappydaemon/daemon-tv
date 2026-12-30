@@ -2,6 +2,8 @@ package com.onehappydaemon.tv
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -25,37 +27,30 @@ object Actions {
         } else toast(context, context.getString(R.string.toast_no_launchable))
     }
 
-    fun openAppInfo(context: Context, pkg: String) {
-        val details = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", pkg, null))
-        if (startSettings(
-                context,
-                Intent(details).setClassName(AndroidTvSettings, "$AndroidTvSettings.device.apps.AppManagementActivity"),
-                details,
-            )
-        ) return
-
-        if (startSettings(
-                context,
-                Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS),
-                Intent(Settings.ACTION_APPLICATION_SETTINGS),
-                xiaomiSettings(),
-                Intent(Settings.ACTION_SETTINGS),
-            )
-        ) {
-            toast(context, context.getString(R.string.toast_choose_app_in_settings))
-        } else {
-            toast(context, context.getString(R.string.toast_app_info_unavailable))
-        }
-    }
-
     fun uninstall(context: Context, pkg: String) {
-        runCatching {
-            context.startActivity(Intent(Intent.ACTION_DELETE, Uri.parse("package:$pkg")))
+        val pm = context.packageManager
+        val app = try {
+            pm.getApplicationInfo(pkg, 0)
+        } catch (_: PackageManager.NameNotFoundException) {
+            toast(context, context.getString(R.string.toast_uninstall_unavailable))
+            return
+        }
+        val isSystemApp = (app.flags and ApplicationInfo.FLAG_SYSTEM) != 0
+        if (isSystemApp && pm.resolveActivity(xiaomiSettings(), PackageManager.MATCH_DEFAULT_ONLY) != null) {
+            toast(context, context.getString(R.string.toast_uninstall_xiaomi_system_app))
+            return
+        }
+        val uri = Uri.fromParts("package", pkg, null)
+        // Both intents request the system's confirmation UI. Daemon TV is not the installer of record.
+        @Suppress("DEPRECATION")
+        val confirm = Intent(Intent.ACTION_UNINSTALL_PACKAGE, uri)
+        if (!startFirstAvailable(context, confirm, Intent(Intent.ACTION_DELETE, uri))) {
+            toast(context, context.getString(R.string.toast_uninstall_unavailable))
         }
     }
 
     fun openTvSettings(context: Context) {
-        startSettings(context, xiaomiSettings(), Intent(Settings.ACTION_SETTINGS))
+        startFirstAvailable(context, xiaomiSettings(), Intent(Settings.ACTION_SETTINGS))
     }
 
     private fun xiaomiSettings() =
@@ -77,7 +72,7 @@ object Actions {
             add(xiaomiSettings())
             add(Intent(Settings.ACTION_SETTINGS))
         }
-        if (!startSettings(context, *intents.toTypedArray())) {
+        if (!startFirstAvailable(context, *intents.toTypedArray())) {
             toast(context, context.getString(R.string.toast_network_settings_unavailable))
         }
     }
@@ -87,6 +82,6 @@ object Actions {
             .onFailure { openSystemSettings(context) }
     }
 
-    private fun startSettings(context: Context, vararg intents: Intent): Boolean =
+    private fun startFirstAvailable(context: Context, vararg intents: Intent): Boolean =
         intents.any { runCatching { context.startActivity(it) }.isSuccess }
 }

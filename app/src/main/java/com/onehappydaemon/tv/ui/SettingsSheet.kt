@@ -256,7 +256,6 @@ fun SettingsSheet(
                         config = config,
                         onBack = { screen = SettingsScreen.Main },
                         onLaunch = { pkg -> Actions.launchApp(context, pkg) },
-                        onAppInfo = { pkg -> Actions.openAppInfo(context, pkg) },
                         onUninstall = { pkg -> Actions.uninstall(context, pkg) },
                         onToggleHide = { pkg ->
                             scope.launch {
@@ -489,7 +488,7 @@ private fun SelectorRow(
     )
 }
 
-/* --------------- app list: icon + name launches, ⓘ = app info --------------- */
+/* ------------------------------ app list ------------------------------ */
 
 @Composable
 private fun AppsScreen(
@@ -497,7 +496,6 @@ private fun AppsScreen(
     config: LauncherConfig,
     onBack: () -> Unit,
     onLaunch: (String) -> Unit,
-    onAppInfo: (String) -> Unit,
     onUninstall: (String) -> Unit,
     onToggleHide: (String) -> Unit,
 ) {
@@ -542,7 +540,6 @@ private fun AppsScreen(
                         if (isHidden) AppIcons.Hide else AppIcons.Show,
                         stringResource(if (isHidden) R.string.menu_unhide else R.string.menu_hide),
                     ) { onToggleHide(app.pkg) }
-                    SmallIconButton(AppIcons.Info, stringResource(R.string.menu_app_info)) { onAppInfo(app.pkg) }
                     SmallIconButton(AppIcons.Delete, stringResource(R.string.menu_uninstall)) { onUninstall(app.pkg) }
                 }
             }
