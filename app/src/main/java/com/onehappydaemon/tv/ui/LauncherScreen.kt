@@ -626,7 +626,7 @@ private fun LoadingScreen() {
             initialValue = 0.9f,
             targetValue = 1.06f,
             animationSpec = infiniteRepeatable(
-                tween(950, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+                tween(800, easing = androidx.compose.animation.core.FastOutSlowInEasing),
                 androidx.compose.animation.core.RepeatMode.Reverse,
             ),
             label = "pulse",

@@ -10,12 +10,12 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -46,6 +46,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key as compositionKey
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -59,13 +60,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -80,7 +82,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -120,12 +121,12 @@ private data class BackgroundFrame(val selection: HomeBackgrounds.Selection, val
 
 private const val DashboardColumns = 6
 private const val AddFavoriteKey = "add-favorites"
-private const val TabTransitionDurationMillis = 140
+private const val TabTransitionDurationMillis = 85
 private val DashboardGutter = 46.dp
 
 @OptIn(ExperimentalFoundationApi::class)
 private class HomeRowScroll(private val startInsetPx: Float) : BringIntoViewSpec {
-    override val scrollAnimationSpec = spring<Float>(stiffness = 10_000f)
+    override val scrollAnimationSpec = spring<Float>(stiffness = 12_000f)
 
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float) =
         offset - startInsetPx
@@ -323,18 +324,22 @@ internal fun Dashboard(
             targetState = appBackground,
             modifier = Modifier.fillMaxSize(),
             transitionSpec = {
-                if (targetState == null) {
-                    EnterTransition.None togetherWith fadeOut(tween(DashboardBackdropDurationMillis))
+                val fade = tween<Float>(DashboardBackdropDurationMillis, easing = LinearEasing)
+                val transition = if (targetState == null) {
+                    EnterTransition.None togetherWith fadeOut(fade)
                 } else {
-                    (fadeIn(tween(DashboardBackdropDurationMillis)) togetherWith
+                    (fadeIn(fade) togetherWith
                         ExitTransition.KeepUntilTransitionsFinished).apply { targetContentZIndex = 1f }
                 }
+                transition using null
             },
             label = "App background",
         ) { image ->
-            if (image != null) {
-                Image(image, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                WallpaperScrim(config.scrimMode)
+            Box(Modifier.fillMaxSize()) {
+                if (image != null) {
+                    Image(image, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    WallpaperScrim(config.scrimMode)
+                }
             }
         }
 
@@ -360,32 +365,28 @@ internal fun Dashboard(
                 onSettings = onSettings,
                 modifier = Modifier.padding(horizontal = DashboardGutter),
             )
-            val slideDistance = with(LocalDensity.current) { 24.dp.roundToPx() }
-            AnimatedContent(
-                targetState = page,
-                modifier = Modifier.fillMaxWidth().weight(1f).clipToBounds(),
-                transitionSpec = {
-                    val direction = if (targetState.ordinal > initialState.ordinal) 1 else -1
-                    val motion = tween<IntOffset>(TabTransitionDurationMillis)
-                    val fade = tween<Float>(TabTransitionDurationMillis)
-                    (slideInHorizontally(motion) { direction * slideDistance } + fadeIn(fade)) togetherWith
-                        (slideOutHorizontally(motion) { -direction * slideDistance } + fadeOut(fade))
+            var lastPage by remember { mutableStateOf(page) }
+            val tabOpacity = remember(page) { Animatable(if (page == lastPage) 1f else .65f) }
+            LaunchedEffect(page) {
+                lastPage = page
+                tabOpacity.animateTo(1f, tween(TabTransitionDurationMillis, easing = LinearEasing))
+            }
+            BoxWithConstraints(
+                Modifier.fillMaxWidth().weight(1f).graphicsLayer {
+                    alpha = tabOpacity.value
+                    compositingStrategy = CompositingStrategy.ModulateAlpha
                 },
-                label = "Dashboard tabs",
-            ) { shownPage ->
-                val interactive = shownPage == page
-                val showingPicker = shownPage == DashboardPage.Home && picking
-                val shownBodyFocus = bodyFocusByPage.getValue(shownPage)
-                val shownHeaderFocus = tabFocus.getValue(shownPage)
-                BoxWithConstraints(Modifier.fillMaxSize()) {
+            ) {
+                compositionKey(page) {
+                    val showingPicker = page == DashboardPage.Home && picking
                     val contentWidth = maxWidth - DashboardGutter * 2
                     val columnWidth = contentWidth / DashboardColumns
                     val tileWidth = columnWidth * .82f
                     val topOfCards = 69.dp
                     val heading = when {
                         showingPicker -> R.string.dashboard_add_favorites
-                        shownPage == DashboardPage.Home -> R.string.dashboard_favorites
-                        shownPage == DashboardPage.Apps -> R.string.cat_all_apps
+                        page == DashboardPage.Home -> R.string.dashboard_favorites
+                        page == DashboardPage.Apps -> R.string.cat_all_apps
                         else -> R.string.dashboard_signal_sources
                     }
                     Row(
@@ -405,7 +406,7 @@ internal fun Dashboard(
                         }
                     }
                     when {
-                        showingPicker || shownPage == DashboardPage.Apps -> {
+                        showingPicker || page == DashboardPage.Apps -> {
                             Column(
                                 Modifier.fillMaxSize().padding(horizontal = DashboardGutter)
                                     .padding(top = topOfCards, bottom = if (showingPicker) DashboardFooterInset else 56.dp),
@@ -421,13 +422,12 @@ internal fun Dashboard(
                                         itemsIndexed(visibleApps, key = { _, app -> app.pkg }) { index, app ->
                                             val pinned = app.pkg in favoritePackages
                                             val focusModifier = Modifier
-                                                .then(if (index == 0) Modifier.focusRequester(shownBodyFocus) else Modifier)
+                                                .then(if (index == 0) Modifier.focusRequester(bodyFocus) else Modifier)
                                                 .focusProperties {
-                                                    if (index < DashboardColumns) up = if (showingPicker) FocusRequester.Cancel else shownHeaderFocus
+                                                    if (index < DashboardColumns) up = if (showingPicker) FocusRequester.Cancel else headerFocus
                                                 }
                                             DashboardTile(
                                                 label = app.label,
-                                                enabled = interactive,
                                                 width = tileWidth,
                                                 onClick = {
                                                     if (!showingPicker) Actions.launchApp(context, app.pkg)
@@ -451,19 +451,18 @@ internal fun Dashboard(
                                         DashboardPill(
                                             stringResource(R.string.dashboard_add_count, picked.size),
                                             onClick = { addFavorites(picked); closePicker() },
-                                            enabled = interactive && picked.isNotEmpty(),
+                                            enabled = picked.isNotEmpty(),
                                         )
                                         DashboardPill(
                                             stringResource(R.string.cancel),
                                             onClick = ::closePicker,
-                                            enabled = interactive,
-                                            modifier = if (visibleApps.isEmpty()) Modifier.focusRequester(shownBodyFocus) else Modifier,
+                                            modifier = if (visibleApps.isEmpty()) Modifier.focusRequester(bodyFocus) else Modifier,
                                         )
                                     }
                                 }
                             }
                         }
-                        shownPage == DashboardPage.Inputs -> {
+                        page == DashboardPage.Inputs -> {
                             if (sources.isEmpty()) {
                                 Text(
                                     stringResource(R.string.dashboard_no_inputs),
@@ -488,11 +487,10 @@ internal fun Dashboard(
                                         }
                                         DashboardTile(
                                             label = label,
-                                            enabled = interactive,
                                             width = tileWidth,
                                             onClick = { activateInput(source) },
-                                            focusModifier = Modifier.then(if (index == 0) Modifier.focusRequester(shownBodyFocus) else Modifier)
-                                                .focusProperties { if (index < DashboardColumns) up = shownHeaderFocus },
+                                            focusModifier = Modifier.then(if (index == 0) Modifier.focusRequester(bodyFocus) else Modifier)
+                                                .focusProperties { if (index < DashboardColumns) up = headerFocus },
                                             color = DashboardPanel.copy(alpha = .86f),
                                         ) { SourceTile(source, label) }
                                     }
@@ -513,17 +511,16 @@ internal fun Dashboard(
                                 ) {
                                     items(homeApps, key = { it.pkg }) { app ->
                                         val focusModifier = Modifier
-                                            .then(if (app.pkg == homeFocusKey) Modifier.focusRequester(shownBodyFocus) else Modifier)
+                                            .then(if (app.pkg == homeFocusKey) Modifier.focusRequester(bodyFocus) else Modifier)
                                             .then(if (app.pkg == move?.pkg) Modifier.focusRequester(movingFocus) else Modifier)
                                             .focusProperties {
-                                                up = shownHeaderFocus
+                                                up = headerFocus
                                                 down = if (move == null) openFocus else FocusRequester.Cancel
                                                 if (app.pkg == homeApps.firstOrNull()?.pkg) left = FocusRequester.Cancel
                                             }
                                         DashboardTile(
                                             label = app.label,
                                             width = tileWidth,
-                                            enabled = interactive,
                                             onClick = { Actions.launchApp(context, app.pkg) },
                                             modifier = Modifier.width(columnWidth),
                                             focusModifier = focusModifier,
@@ -538,12 +535,11 @@ internal fun Dashboard(
                                         DashboardTile(
                                             label = stringResource(R.string.dashboard_add_apps),
                                             width = tileWidth,
-                                            enabled = interactive,
                                             onClick = ::openPicker,
                                             modifier = Modifier.width(columnWidth),
-                                            focusModifier = Modifier.then(if (homeFocusKey == AddFavoriteKey) Modifier.focusRequester(shownBodyFocus) else Modifier)
+                                            focusModifier = Modifier.then(if (homeFocusKey == AddFavoriteKey) Modifier.focusRequester(bodyFocus) else Modifier)
                                                 .focusProperties {
-                                                    up = shownHeaderFocus
+                                                    up = headerFocus
                                                     down = FocusRequester.Cancel
                                                     right = FocusRequester.Cancel
                                                     if (homeApps.isEmpty()) left = FocusRequester.Cancel
@@ -580,7 +576,6 @@ internal fun Dashboard(
                                 canAdd = canAdd,
                                 move = move,
                                 openFocus = openFocus,
-                                enabled = interactive,
                                 onOpen = { featured?.let { Actions.launchApp(context, it.pkg) } },
                                 onMenu = { featured?.let { menu = OpenMenu(it, null) } },
                                 modifier = Modifier.align(Alignment.BottomStart)
@@ -590,7 +585,7 @@ internal fun Dashboard(
                         }
                     }
                     Footer(
-                        page = shownPage,
+                        page = page,
                         picking = showingPicker,
                         moving = move != null,
                         empty = favorites.isEmpty(),
@@ -733,7 +728,6 @@ private fun HomeDetails(
     canAdd: Boolean,
     move: FavoriteMove?,
     openFocus: FocusRequester,
-    enabled: Boolean,
     onOpen: () -> Unit,
     onMenu: () -> Unit,
     modifier: Modifier,
@@ -781,8 +775,8 @@ private fun HomeDetails(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                DashboardPill(stringResource(R.string.menu_open), onOpen, Modifier.focusRequester(openFocus), enabled = enabled)
-                DashboardButton(onMenu, Modifier.size(45.dp), enabled = enabled) {
+                DashboardPill(stringResource(R.string.menu_open), onOpen, Modifier.focusRequester(openFocus))
+                DashboardButton(onMenu, Modifier.size(45.dp)) {
                     Icon(AppIcons.More, stringResource(R.string.dashboard_actions), Modifier.align(Alignment.Center).size(21.dp))
                 }
             }

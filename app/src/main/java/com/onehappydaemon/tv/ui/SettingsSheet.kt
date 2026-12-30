@@ -181,10 +181,10 @@ fun SettingsSheet(
                     transitionSpec = {
                         val forward = targetState != SettingsScreen.Main
                         val dir = if (forward) 1 else -1
-                        (androidx.compose.animation.slideInHorizontally(tween(260)) { w -> dir * w } +
-                            androidx.compose.animation.fadeIn(tween(260))) togetherWith
-                            (androidx.compose.animation.slideOutHorizontally(tween(260)) { w -> -dir * w } +
-                                androidx.compose.animation.fadeOut(tween(260)))
+                        (androidx.compose.animation.slideInHorizontally(tween(150)) { w -> dir * w } +
+                            androidx.compose.animation.fadeIn(tween(150))) togetherWith
+                            (androidx.compose.animation.slideOutHorizontally(tween(150)) { w -> -dir * w } +
+                                androidx.compose.animation.fadeOut(tween(150)))
                     },
                     label = "settingsScreen",
                 ) { target ->

@@ -11,6 +11,7 @@ import android.widget.Toast
 
 object Actions {
     private const val XiaomiSettings = "com.xiaomi.mitv.settings"
+    private const val XiaomiTvManager = "com.xiaomi.mitv.tvmanager"
     private const val AndroidTvSettings = "com.android.tv.settings"
 
     fun toast(context: Context, msg: String) {
@@ -37,7 +38,13 @@ object Actions {
         }
         val isSystemApp = (app.flags and ApplicationInfo.FLAG_SYSTEM) != 0
         if (isSystemApp && pm.resolveActivity(xiaomiSettings(), PackageManager.MATCH_DEFAULT_ONLY) != null) {
-            toast(context, context.getString(R.string.toast_uninstall_xiaomi_system_app))
+            val manageApps = Intent("$XiaomiTvManager.action.UNINSTALL_APP").setPackage(XiaomiTvManager)
+            val managerHome = pm.getLaunchIntentForPackage(XiaomiTvManager)
+            if (!startFirstAvailable(context, manageApps) &&
+                (managerHome == null || !startFirstAvailable(context, managerHome))
+            ) {
+                toast(context, context.getString(R.string.toast_uninstall_xiaomi_system_app))
+            }
             return
         }
         val uri = Uri.fromParts("package", pkg, null)

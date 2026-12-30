@@ -76,8 +76,8 @@ import kotlin.math.max
 internal val DashboardMuted = Color(0xFFC4C5D0)
 internal val DashboardPanel = Color(0xFF171A25)
 internal val DashboardFooterInset = 31.dp
-internal const val DashboardBackdropDurationMillis = 130
-internal const val DashboardFocusDurationMillis = 95
+internal const val DashboardBackdropDurationMillis = 95
+internal const val DashboardFocusDurationMillis = 70
 private val DashboardFocus = Color(0xFFE8E9EF)
 private val DashboardInk = Color(0xFF171A25)
 
@@ -183,7 +183,6 @@ internal fun DashboardTile(
     width: Dp,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true,
     focusModifier: Modifier = Modifier,
     color: Color = DashboardPanel,
     onLongClick: (() -> Unit)? = null,
@@ -204,7 +203,6 @@ internal fun DashboardTile(
     var menuOpenedAt by remember { mutableLongStateOf(-1L) }
     Box(modifier.height(tileHeight * 1.2f + 23.dp)) {
         Surface(
-            enabled = enabled,
             onClick = {
                 // A hold can transfer focus to the dialog before the card sees the release.
                 if (menuOpenedAt < 0) onClick()
@@ -217,7 +215,6 @@ internal fun DashboardTile(
                 }
             },
             modifier = focusModifier
-                .focusProperties { if (!enabled) canFocus = false }
                 .onFocusChanged {
                     focused = it.isFocused
                     if (focused) onFocused()
@@ -247,7 +244,6 @@ internal fun DashboardTile(
                 containerColor = color,
                 focusedContainerColor = color,
                 pressedContainerColor = color,
-                disabledContainerColor = color,
             ),
             border = ClickableSurfaceDefaults.border(
                 focusedBorder = Border(BorderStroke(1.dp, Color.White.copy(alpha = .50f)), shape = shape),
