@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <string name="cat_streaming">البث</string>
-    <string name="cat_games">ألعاب</string>
-    <string name="cat_music">موسيقى</string>
     <string name="cat_apps">تطبيقات</string>
 
     <string name="wp_midnight">منتصف الليل</string>
@@ -12,16 +9,11 @@
     <string name="wp_deep">عميق</string>
     <string name="wp_charcoal">فحمي</string>
 
-    <string name="done">تم</string>
-    <string name="save">حفظ</string>
     <string name="cancel">إلغاء</string>
     <string name="next">التالي</string>
     <string name="back">رجوع</string>
     <string name="off">إيقاف</string>
 
-    <string name="cd_vpn">VPN</string>
-    <string name="cd_network">الشبكة</string>
-    <string name="cd_settings">الإعدادات</string>
 
     <string name="menu_open">فتح</string>
     <string name="menu_move">نقل</string>
@@ -51,45 +43,17 @@
     <string name="toast_config_bad">ملف النسخ الاحتياطي غير صالح أو تالف</string>
     <string name="item_android_settings">إعدادات Android</string>
     <string name="item_android_settings_sub">فتح إعدادات النظام لهذا الجهاز</string>
-    <string name="item_sections">الأقسام</string>
-    <string name="item_sections_sub">اختيار التطبيقات لكل قسم، إعادة تسمية، إعادة ترتيب</string>
     <string name="item_display">العرض</string>
-    <string name="item_display_sub">وضع التخطيط، الأسماء، حجم الأيقونات، التباعد</string>
     <string name="item_wallpaper">الخلفية</string>
     <string name="item_wallpaper_sub">لون ثابت أو صورة، أو فيديو حي</string>
     <string name="item_statusbar">شريط الحالة</string>
     <string name="item_statusbar_sub">الرؤية، تنسيق الساعة، تطبيق VPN</string>
     <string name="item_about">حول</string>
 
-    <string name="section_layout">التخطيط</string>
-    <string name="view_mode">وضع العرض</string>
-    <string name="mode_carousel">دائري</string>
-    <string name="mode_grid">شبكي</string>
-    <string name="mode_dock">رصيف</string>
-    <string name="mode_carousel_desc">يبقى التحديد ثابتًا — تتحرك الأيقونات أسفله</string>
-    <string name="mode_grid_desc">جميع الأيقونات على الشاشة — التحديد هو الذي يتحرك</string>
-    <string name="mode_dock_desc">رصيف عائم في الأسفل — الأسفل يوسع فوق خلفية ضبابية</string>
-    <string name="section_elements">العناصر</string>
-    <string name="section_names_label">أسماء الأقسام</string>
-    <string name="section_size">الحجم — كل صف يتسع لأكبر عدد من الأيقونات حسب الحجم + التباعد</string>
-    <string name="roundness">الاستدارة</string>
-    <string name="icon_size">حجم الأيقونة</string>
-    <string name="spacing">التباعد</string>
-    <string name="size_xs">XS</string>
-    <string name="size_s">صغير</string>
-    <string name="size_n">عادي</string>
-    <string name="size_l">كبير</string>
-    <string name="size_xl">XL</string>
 
     <string name="app_hint">OK للتشغيل · ⓘ معلومات · سلة المهملات لإلغاء التثبيت</string>
-    <string name="no_section">بدون قسم</string>
     <string name="hidden_tag">مخفي</string>
 
-    <string name="section_row_sub">OK: اختيار تطبيقات هذا القسم</string>
-    <string name="add_section">إضافة قسم</string>
-    <string name="new_section">قسم جديد</string>
-    <string name="rename_section">إعادة تسمية القسم</string>
-    <string name="section_apps_sub">OK يبدل ظهور التطبيق في هذا القسم</string>
 
     <string name="dim_label">تعتيم</string>
     <string name="dim_top_bottom">أعلى &amp; أسفل</string>
@@ -119,8 +83,6 @@
     <string name="show_statusbar_sub">عند الإخفاء، اضغط أعلى من الصف العلوي لإظهاره (MENU يفتح الإعدادات أيضًا)</string>
     <string name="clock_24h">ساعة 24 ساعة</string>
     <string name="date_label">التاريخ</string>
-    <string name="statusbar_glass">خلفية زجاجية</string>
-    <string name="statusbar_glass_sub">لوحة خلف أيقونات الحالة، مثل الرصيف — تتبع إعداد الاستدارة</string>
     <string name="show_vpn_button">إظهار زر VPN</string>
     <string name="vpn_opens">زر VPN يفتح</string>
     <string name="vpn_system">إعدادات VPN النظام</string>
@@ -134,7 +96,6 @@
     <string name="rerun_wizard_sub">إعداد المشغّل الافتراضي ونصائح البداية</string>
 
     <string name="wizard_welcome_title">مرحبًا بك في Daemon TV</string>
-    <string name="wizard_welcome_body">مشغّل خفيف بشاشة واحدة: تطبيقاتك مجمعة حسب القسم، خلفيتك الخاصة، وشريط حالة نظيف مع الساعة والشبكة و VPN.</string>
     <string name="wizard_privacy_body">ملاحظة الخصوصية — لا شيء للمنح: Daemon TV لا يطلب الموقع أو الميكروفون ولا يشغّل خدمات خلفية. كل ما يحتاجه تم منحه عند التثبيت.</string>
     <string name="wizard_home_title">تعيين كشاشة رئيسية</string>
     <string name="wizard_already_default">✓ تم — Daemon TV هو المشغّل الافتراضي بالفعل على هذا الجهاز.</string>
@@ -154,7 +115,7 @@
     <string name="wizard_vpn_none">لم يتم اكتشاف أي تطبيق VPN على هذا الجهاز.</string>
     <string name="wizard_vpn_skip">تخطي — إخفاء زر VPN</string>
     <string name="wizard_done_title">كل شيء جاهز</string>
-    <string name="wizard_tips">نصائح:\n• اضغط مطولاً على OK على أي تطبيق للخيارات — نقل، إخفاء، معلومات التطبيق، إيقاف إجباري، إلغاء التثبيت\n• اضغط أعلى من الصف العلوي للوصول إلى VPN والشبكة والساعة والإعدادات\n• الترس يفتح إعدادات المشغّل: الخلفية، الأقسام، العرض والمزيد</string>
+    <string name="wizard_tips">نصائح:\n• اضغط مطولاً على OK على أي تطبيق للخيارات\n• اضغط أعلى من الصف العلوي للوصول إلى VPN والشبكة والساعة والإعدادات</string>
     <string name="wizard_rerun_note">يمكنك إعادة تشغيل هذا المعالج في أي وقت من الإعدادات &gt; حول.</string>
     <string name="wizard_start">ابدأ باستخدام Daemon TV</string>
     <string name="wizard_no_chooser">لا يحتوي هذا الجهاز على محدّد الشاشة الرئيسية — استخدم طريقة ADB الموضحة أعلاه</string>
@@ -165,8 +126,4 @@
     <string name="item_language_sub">لغة الواجهة</string>
     <string name="lang_system">لغة النظام</string>
     <string name="cat_all_apps">كل التطبيقات</string>
-    <string name="all_apps_sub">كل تطبيق مثبَّت، يُملأ تلقائيًا</string>
-    <string name="cd_move_up">تحريك لأعلى</string>
-    <string name="cd_move_down">تحريك لأسفل</string>
-    <string name="cd_delete_section">حذف القسم</string>
 </resources>

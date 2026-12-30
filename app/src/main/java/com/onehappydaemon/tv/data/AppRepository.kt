@@ -2,7 +2,6 @@ package com.onehappydaemon.tv.data
 
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ApplicationInfo
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Build
@@ -30,43 +29,15 @@ data class AppEntry(
     /** 16:9 leanback banner if the app ships one, pre-rasterized (drawable released) */
     val banner: ImageBitmap?,
     val icon: ImageBitmap?,
-    val autoCategory: String,
     /** Tile color precomputed at scan time — never hashed during composition. */
     val tile: Color,
     /** lastUpdateTime of the package — used to reuse entries across rescans. */
     val stamp: Long,
-    /** firstInstallTime — tiebreak so a newly installed app sorts last in its section. */
-    val firstInstall: Long,
     val description: String,
     val highlight: Color,
 )
 
 object AppRepository {
-
-    /** Reserved id for the auto-filled "All apps" section (every launchable app). */
-    const val ALL_APPS_ID = "__all__"
-
-    /** Well-known packages -> category id */
-    private val KNOWN = mapOf(
-        "com.netflix.ninja" to "streaming",
-        "com.google.android.youtube.tv" to "streaming",
-        "com.amazon.amazonvideo.livingroom" to "streaming",
-        "com.disney.disneyplus" to "streaming",
-        "com.wbd.stream" to "streaming",
-        "com.hbo.hbonow" to "streaming",
-        "com.plexapp.android" to "streaming",
-        "tv.twitch.android.viewer" to "streaming",
-        "org.jellyfin.androidtv" to "streaming",
-        "com.teamsmart.videomanager.tv" to "streaming",
-        "org.xbmc.kodi" to "streaming",
-        "com.spotify.tv.android" to "music",
-        "com.google.android.youtube.tvmusic" to "music",
-        "com.aspiro.tidal" to "music",
-        "com.valvesoftware.steamlink" to "games",
-        "com.limelight" to "games",
-        "com.nvidia.geforcenow" to "games",
-        "com.retroarch" to "games",
-    )
 
     /** Last successful scan — lets a relaunched activity render instantly. */
     @Volatile
@@ -86,12 +57,7 @@ object AppRepository {
         val pm = context.packageManager
         val cacheDir = File(context.filesDir, "iconcache").apply { mkdirs() }
 
-        // Raster banners to the pixel size they actually paint at in big-icon
-        // mode, so a 720p box stays lean and a 4K/hi-density UI stays crisp —
-        // no fixed size that's wrong on some tier. 270dp = the largest card
-        // (ICON_SIZES last). The banner's graphicsLayer caps sampling at the
-        // layout size, so focus-zoom needs no extra headroom. Clamp: never
-        // below the 320px spec, capped so an extreme density can't blow up RAM.
+        // Cap banner textures to fit low-memory TVs and high-density displays.
         val density = context.resources.displayMetrics.density
         val bannerW = (270 * density).toInt().coerceIn(320, 720)
         val bannerH = bannerW * 9 / 16
@@ -120,7 +86,6 @@ object AppRepository {
                 val ai = ri.activityInfo
                 val pkgInfo = runCatching { pm.getPackageInfo(pkg, 0) }.getOrNull()
                 val stamp = pkgInfo?.lastUpdateTime ?: 0L
-                val firstInstall = pkgInfo?.firstInstallTime ?: 0L
                 // Size is baked into the name: a density change (or the earlier
                 // fixed-size caches) regenerates instead of loading a stale size.
                 val bannerName = "$pkg-$stamp-b$bannerW.webp"
@@ -160,10 +125,8 @@ object AppRepository {
                     label = runCatching { ri.loadLabel(pm)?.toString() }.getOrNull() ?: pkg,
                     banner = banner?.asImageBitmap(),
                     icon = icon?.asImageBitmap(),
-                    autoCategory = autoCategory(ai.applicationInfo),
                     tile = tile,
                     stamp = stamp,
-                    firstInstall = firstInstall,
                     description = runCatching { ai.applicationInfo.loadDescription(pm)?.toString() }
                         .getOrNull().orEmpty(),
                     highlight = runCatching { (icon ?: banner)?.highlightColor() }.getOrNull() ?: tile,
@@ -233,74 +196,5 @@ object AppRepository {
             }
         }
         return bmp
-    }
-
-    private fun autoCategory(ai: ApplicationInfo?): String {
-        ai ?: return "apps"
-        KNOWN[ai.packageName]?.let { return it }
-        if (Build.VERSION.SDK_INT >= 26) {
-            when (ai.category) {
-                ApplicationInfo.CATEGORY_VIDEO -> return "streaming"
-                ApplicationInfo.CATEGORY_GAME -> return "games"
-                ApplicationInfo.CATEGORY_AUDIO -> return "music"
-                else -> Unit // Check the legacy game flag for other categories.
-            }
-        }
-        @Suppress("DEPRECATION")
-        if (ai.flags and ApplicationInfo.FLAG_IS_GAME != 0) return "games"
-        return "apps"
-    }
-
-    /**
-     * The sections an app effectively belongs to. A stored EMPTY set is
-     * respected (user removed the app from every section — it appears
-     * nowhere); only apps with no stored entry fall back to auto-category.
-     */
-    fun sectionsOf(app: AppEntry, config: LauncherConfig): Set<String> {
-        // The auto-filled All-apps section is never a manual/fallback target.
-        val validIds = config.categories.map { it.id }.filter { it != ALL_APPS_ID }.toSet()
-        val fallback = config.categories.lastOrNull { it.id != ALL_APPS_ID }?.id ?: "apps"
-        val user = config.sections[app.pkg]
-        if (user != null) return user.filter { it in validIds }.toSet()
-        return setOf(if (app.autoCategory in validIds) app.autoCategory else fallback)
-    }
-
-    /**
-     * Groups scanned apps into the configured categories. An app may appear
-     * in several sections; explicit ordering and the hidden flag are applied.
-     */
-    fun categorize(
-        apps: List<AppEntry>,
-        config: LauncherConfig,
-    ): List<Pair<CategoryCfg, List<AppEntry>>> {
-        val byCat = HashMap<String, MutableList<AppEntry>>()
-        for (app in apps) {
-            for (catId in sectionsOf(app, config)) {
-                byCat.getOrPut(catId) { mutableListOf() }.add(app)
-            }
-        }
-        return config.categories.map { cat ->
-            // The All-apps section is auto-filled with every app, alphabetically,
-            // ignoring per-section assignment (the hidden flag still applies).
-            if (cat.id == ALL_APPS_ID) {
-                val all = if (config.showHidden) apps
-                else apps.filter { it.pkg !in config.hidden }
-                return@map cat to all.sortedBy { it.label.lowercase() }
-            }
-            val list = byCat[cat.id].orEmpty()
-            val explicit = config.order[cat.id].orEmpty()
-            // Pinned apps keep their explicit order; the rest follow install time
-            // (stable sort → same-time preloaded apps stay put, a new install lands last).
-            val ordered = list.sortedWith(
-                compareBy<AppEntry> {
-                    val i = explicit.indexOf(it.pkg)
-                    if (i >= 0) i else Int.MAX_VALUE
-                }.thenBy { it.firstInstall }
-            )
-            val visible =
-                if (config.showHidden) ordered
-                else ordered.filter { it.pkg !in config.hidden }
-            cat to visible
-        }
     }
 }

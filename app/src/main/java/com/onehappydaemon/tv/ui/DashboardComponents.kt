@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.key
@@ -293,6 +294,12 @@ internal fun DashboardHints(vararg hints: Pair<String, String>, modifier: Modifi
         }
     }
 }
+
+internal data class MenuEntry(
+    val label: String,
+    val icon: ImageVector,
+    val action: () -> Unit,
+)
 
 @Composable
 internal fun DashboardMenu(

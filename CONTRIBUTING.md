@@ -38,22 +38,23 @@ Everything is Kotlin + Jetpack Compose for TV (`androidx.tv:tv-material`), min S
 ```
 app/src/main/java/com/onehappydaemon/tv/
   MainActivity.kt          entry point, HOME intent-filter, package-change rescan
-  Actions.kt               launch / app-info / uninstall / force-stop / settings intents
+  Actions.kt               launch / app-info / uninstall / settings intents
   data/Config.kt           LauncherConfig (@Serializable) + DataStore persistence
-  data/AppRepository.kt     app scan, auto-categorization, section grouping, icon cache
+  data/AppRepository.kt     app scan and artwork cache
   data/BuiltinAerials.kt    built-in aerial manifest loading
   data/Status.kt            network + VPN status flow
-  ui/LauncherScreen.kt      the launcher: layouts, wallpaper (ExoPlayer), move mode
+  ui/LauncherScreen.kt      launcher entry point and wallpaper playback
+  ui/Dashboard.kt           Home, Apps, Inputs and favorites
   ui/SettingsSheet.kt       D-pad settings panel (animated sub-screens)
   ui/SetupWizard.kt         first-run wizard (default-home + VPN steps)
-  ui/AppCard.kt, Menus.kt, StatusBar.kt, Theme.kt, Icons.kt
+  ui/DashboardComponents.kt, Theme.kt, Icons.kt
 app/src/main/res/          strings (values + 17 locales), drawables, themes
 ```
 
 ## Conventions
 
-- **Remote-first:** every control must be reachable with the D-pad alone. Text input only ever happens inside a dedicated dialog (see `RenameDialog`).
-- **No hardcoded user-facing text** — put it in `res/values/strings.xml` and reference it with `stringResource(...)`. Default category and wallpaper names are localized too.
+- **Remote-first** controls must be reachable with the D-pad alone.
+- Put user-facing text in `res/values/strings.xml` and reference it with `stringResource(...)`.
 - **Match the surrounding style** — the codebase favors small, commented, self-explanatory composables. Comments explain *why*, not *what*.
 - **State** lives in `LauncherConfig` and persists via `ConfigStore`. New config fields need a sensible default (deserialization ignores unknown keys, so old installs stay compatible).
 - Keep dependencies minimal and FOSS (no Google Play Services or trackers).
@@ -117,22 +118,23 @@ adb shell monkey -p com.onehappydaemon.tv -c android.intent.category.LAUNCHER 1
 ```
 app/src/main/java/com/onehappydaemon/tv/
   MainActivity.kt          入口、HOME intent-filter、包变化后重新扫描
-  Actions.kt               启动 / 应用信息 / 卸载 / 强制停止 / 设置 意图
+  Actions.kt               启动 / 应用信息 / 卸载 / 设置意图
   data/Config.kt           LauncherConfig（@Serializable）+ DataStore 持久化
-  data/AppRepository.kt      应用扫描、自动归类、分区分组、图标缓存
+  data/AppRepository.kt      应用扫描与图标缓存
   data/BuiltinAerials.kt     内置航拍清单加载
   data/Status.kt            网络 + VPN 状态流
-  ui/LauncherScreen.kt      启动器主体：布局、壁纸（ExoPlayer）、移动模式
+  ui/LauncherScreen.kt      启动器入口和壁纸播放
+  ui/Dashboard.kt           主页、应用、输入源与收藏
   ui/SettingsSheet.kt       方向键设置面板（子页面带动画）
   ui/SetupWizard.kt         首次运行向导（默认主页 + VPN 步骤）
-  ui/AppCard.kt、Menus.kt、StatusBar.kt、Theme.kt、Icons.kt
+  ui/DashboardComponents.kt、Theme.kt、Icons.kt
 app/src/main/res/          字符串（values + 17 种语言）、图形、主题
 ```
 
 ## 约定
 
-- **遥控优先：** 每个控件都必须仅用方向键即可到达。文字输入只在专门的对话框中进行（见 `RenameDialog`）。
-- **不硬编码面向用户的文本**——放入 `res/values/strings.xml` 并用 `stringResource(...)` 引用。默认分区名与壁纸名也要本地化。
+- **遥控优先**。每个控件都必须仅用方向键即可到达。
+- 将面向用户的文本放入 `res/values/strings.xml`，并用 `stringResource(...)` 引用。
 - **与周边风格一致**——代码偏好小而带注释、自解释的 composable。注释解释*为什么*，而非*是什么*。
 - **状态**存于 `LauncherConfig`，通过 `ConfigStore` 持久化。新增配置字段需给出合理默认值（反序列化会忽略未知键，因此旧安装仍兼容）。
 - 依赖保持精简且开源（不含 Google Play 服务或追踪器）。

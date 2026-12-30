@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <string name="cat_streaming">Стриминг</string>
-    <string name="cat_games">Игры</string>
-    <string name="cat_music">Музыка</string>
     <string name="cat_apps">Приложения</string>
 
     <string name="wp_midnight">Полночь</string>
@@ -12,16 +9,11 @@
     <string name="wp_deep">Глубина</string>
     <string name="wp_charcoal">Уголь</string>
 
-    <string name="done">Готово</string>
-    <string name="save">Сохранить</string>
     <string name="cancel">Отмена</string>
     <string name="next">Далее</string>
     <string name="back">Назад</string>
     <string name="off">Выкл</string>
 
-    <string name="cd_vpn">VPN</string>
-    <string name="cd_network">Сеть</string>
-    <string name="cd_settings">Настройки</string>
 
     <string name="menu_open">Открыть</string>
     <string name="menu_move">Переместить</string>
@@ -51,45 +43,17 @@
     <string name="toast_config_bad">Неверный файл резервной копии</string>
     <string name="item_android_settings">Настройки Android</string>
     <string name="item_android_settings_sub">Открыть системные настройки устройства</string>
-    <string name="item_sections">Разделы</string>
-    <string name="item_sections_sub">Выбрать приложения по разделам, переименовать, упорядочить</string>
     <string name="item_display">Экран</string>
-    <string name="item_display_sub">Режим раскладки, названия, размер значков, интервал</string>
     <string name="item_wallpaper">Обои</string>
     <string name="item_wallpaper_sub">Статичный цвет или фото, или живое видео</string>
     <string name="item_statusbar">Строка состояния</string>
     <string name="item_statusbar_sub">Видимость, формат часов, VPN-приложение</string>
     <string name="item_about">О программе</string>
 
-    <string name="section_layout">Раскладка</string>
-    <string name="view_mode">Режим просмотра</string>
-    <string name="mode_carousel">Карусель</string>
-    <string name="mode_grid">Сетка</string>
-    <string name="mode_dock">Док</string>
-    <string name="mode_carousel_desc">Выбор остаётся на месте — значки прокручиваются под ним</string>
-    <string name="mode_grid_desc">Все значки на экране — выбор перемещается</string>
-    <string name="mode_dock_desc">Плавающий док внизу — Вниз раскрывает на размытом фоне</string>
-    <string name="section_elements">Элементы</string>
-    <string name="section_names_label">Названия разделов</string>
-    <string name="section_size">Размер — в строку помещается столько значков, сколько позволяют размер + интервал</string>
-    <string name="roundness">Скругление</string>
-    <string name="icon_size">Размер значков</string>
-    <string name="spacing">Интервал</string>
-    <string name="size_xs">XS</string>
-    <string name="size_s">Малый</string>
-    <string name="size_n">Средний</string>
-    <string name="size_l">Большой</string>
-    <string name="size_xl">XL</string>
 
     <string name="app_hint">OK запускает · ⓘ инфо · корзина удаляет</string>
-    <string name="no_section">без раздела</string>
     <string name="hidden_tag">скрыто</string>
 
-    <string name="section_row_sub">OK: выбрать приложения этого раздела</string>
-    <string name="add_section">Добавить раздел</string>
-    <string name="new_section">Новый раздел</string>
-    <string name="rename_section">Переименовать раздел</string>
-    <string name="section_apps_sub">OK переключает, отображается ли приложение в этом разделе</string>
 
     <string name="dim_label">Затемнение</string>
     <string name="dim_top_bottom">Сверху &amp; снизу</string>
@@ -119,8 +83,6 @@
     <string name="show_statusbar_sub">Когда скрыта, нажмите Вверх из верхнего ряда, чтобы показать (MENU также открывает настройки)</string>
     <string name="clock_24h">24-часовой формат</string>
     <string name="date_label">Дата</string>
-    <string name="statusbar_glass">Стеклянный фон</string>
-    <string name="statusbar_glass_sub">Панель за значками состояния, как док — следует настройке скругления</string>
     <string name="show_vpn_button">Показать кнопку VPN</string>
     <string name="vpn_opens">Кнопка VPN открывает</string>
     <string name="vpn_system">Системные настройки VPN</string>
@@ -134,7 +96,6 @@
     <string name="rerun_wizard_sub">Настройка лаунчера по умолчанию и советы для начала</string>
 
     <string name="wizard_welcome_title">Добро пожаловать в Daemon TV</string>
-    <string name="wizard_welcome_body">Лёгкий одноэкранный лаунчер: ваши приложения сгруппированы по разделам, собственные обои и чистая строка состояния с часами, сетью и VPN.</string>
     <string name="wizard_privacy_body">Конфиденциальность — ничего предоставлять не нужно: Daemon TV не запрашивает геолокацию, микрофон и не запускает фоновых служб. Всё необходимое было предоставлено при установке.</string>
     <string name="wizard_home_title">Установить как домашний экран</string>
     <string name="wizard_already_default">✓ Готово — Daemon TV уже является вашим лаунчером по умолчанию на этом устройстве.</string>
@@ -157,7 +118,7 @@
     <string name="wizard_vpn_none">VPN-приложений на этом устройстве не обнаружено.</string>
     <string name="wizard_vpn_skip">Пропустить — скрыть кнопку VPN</string>
     <string name="wizard_done_title">Всё готово</string>
-    <string name="wizard_tips">Советы:\n• Удерживайте OK на любом приложении для опций — переместить, скрыть, о приложении, остановить, удалить\n• Нажмите Вверх из верхнего ряда для доступа к VPN, сети, часам и настройкам\n• Шестерёнка открывает настройки лаунчера: обои, разделы, экран и другое</string>
+    <string name="wizard_tips">Советы:\n• Удерживайте OK на любом приложении для опций\n• Нажмите Вверх из верхнего ряда для доступа к VPN, сети, часам и настройкам</string>
     <string name="wizard_rerun_note">Вы можете перезапустить этот мастер в разделе «Настройки → Настройки лаунчера».</string>
     <string name="wizard_start">Начать использовать Daemon TV</string>
     <string name="wizard_no_chooser">На этом устройстве нет выбора домашнего экрана — используйте метод ADB, показанный выше</string>
@@ -168,13 +129,8 @@
     <string name="item_language_sub">Язык интерфейса</string>
     <string name="lang_system">Системный по умолчанию</string>
     <string name="cat_all_apps">Все приложения</string>
-    <string name="all_apps_sub">Все установленные приложения, заполняется автоматически</string>
-    <string name="cd_move_up">Вверх</string>
-    <string name="cd_move_down">Вниз</string>
-    <string name="cd_delete_section">Удалить раздел</string>
 
     <!-- Launcher dashboard -->
-    <string name="dashboard_layout_description">Главная с избранным, приложениями и источниками сигнала</string>
     <string name="dashboard_home">Главная</string>
     <string name="dashboard_inputs">Входы</string>
     <string name="dashboard_favorites">Избранное</string>

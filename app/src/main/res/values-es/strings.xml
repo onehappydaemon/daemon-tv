@@ -2,9 +2,6 @@
 <resources>
 
     <!-- Nombres de categorías por defecto -->
-    <string name="cat_streaming">Streaming</string>
-    <string name="cat_games">Juegos</string>
-    <string name="cat_music">Música</string>
     <string name="cat_apps">Aplicaciones</string>
 
     <!-- Nombres de fondos predefinidos -->
@@ -15,17 +12,12 @@
     <string name="wp_charcoal">Carbón</string>
 
     <!-- Común -->
-    <string name="done">Hecho</string>
-    <string name="save">Guardar</string>
     <string name="cancel">Cancelar</string>
     <string name="next">Siguiente</string>
     <string name="back">Volver</string>
     <string name="off">Apagado</string>
 
     <!-- Barra de estado -->
-    <string name="cd_vpn">VPN</string>
-    <string name="cd_network">Red</string>
-    <string name="cd_settings">Ajustes</string>
 
     <!-- Menú de pulsación larga -->
     <string name="menu_open">Abrir</string>
@@ -58,10 +50,7 @@
     <string name="toast_config_bad">Archivo de respaldo inválido o corrupto</string>
     <string name="item_android_settings">Ajustes de Android</string>
     <string name="item_android_settings_sub">Abrir los ajustes del sistema de este dispositivo</string>
-    <string name="item_sections">Secciones</string>
-    <string name="item_sections_sub">Elegir apps por sección, renombrar, reordenar</string>
     <string name="item_display">Pantalla</string>
-    <string name="item_display_sub">Modo de diseño, nombres, tamaño de iconos, espaciado</string>
     <string name="item_wallpaper">Fondo de pantalla</string>
     <string name="item_wallpaper_sub">Color estático o foto, o un video en vivo</string>
     <string name="item_statusbar">Barra de estado</string>
@@ -69,37 +58,12 @@
     <string name="item_about">Acerca de</string>
 
     <!-- Ajustes: pantalla -->
-    <string name="section_layout">Diseño</string>
-    <string name="view_mode">Modo de vista</string>
-    <string name="mode_carousel">Carrusel</string>
-    <string name="mode_grid">Cuadrícula</string>
-    <string name="mode_dock">Dock</string>
-    <string name="mode_carousel_desc">La selección permanece fija — los iconos se desplazan debajo</string>
-    <string name="mode_grid_desc">Todos los iconos en pantalla — la selección se mueve</string>
-    <string name="mode_dock_desc">Dock flotante abajo — Abajo expande sobre fondo difuminado</string>
-    <string name="section_elements">Elementos</string>
-    <string name="section_names_label">Nombres de sección</string>
-    <string name="section_size">Tamaño — cada fila cabe tantos iconos como tamaño + espaciado permitan</string>
-    <string name="roundness">Redondez</string>
-    <string name="icon_size">Tamaño de icono</string>
-    <string name="spacing">Espaciado</string>
-    <string name="size_xs">XS</string>
-    <string name="size_s">Pequeño</string>
-    <string name="size_n">Normal</string>
-    <string name="size_l">Grande</string>
-    <string name="size_xl">XL</string>
 
     <!-- Ajustes: lista de apps -->
     <string name="app_hint">OK inicia · ⓘ info · papelera desinstala</string>
-    <string name="no_section">sin sección</string>
     <string name="hidden_tag">oculta</string>
 
     <!-- Ajustes: secciones -->
-    <string name="section_row_sub">OK: elegir las apps de esta sección</string>
-    <string name="add_section">Añadir sección</string>
-    <string name="new_section">Nueva sección</string>
-    <string name="rename_section">Renombrar sección</string>
-    <string name="section_apps_sub">OK activa/desactiva si una app aparece en esta sección</string>
 
     <!-- Ajustes: fondo de pantalla -->
     <string name="dim_label">Oscurecimiento</string>
@@ -131,8 +95,6 @@
     <string name="show_statusbar_sub">Cuando está oculta, presione Arriba desde la fila superior para revelarla (MENÚ también abre ajustes)</string>
     <string name="clock_24h">Reloj 24h</string>
     <string name="date_label">Fecha</string>
-    <string name="statusbar_glass">Fondo de cristal</string>
-    <string name="statusbar_glass_sub">Panel detrás de los iconos de estado, como el dock — sigue el ajuste de redondez</string>
     <string name="show_vpn_button">Mostrar botón VPN</string>
     <string name="vpn_opens">Botón VPN abre</string>
     <string name="vpn_system">Ajustes VPN del sistema</string>
@@ -148,7 +110,6 @@
 
     <!-- Asistente -->
     <string name="wizard_welcome_title">Bienvenido a Daemon TV</string>
-    <string name="wizard_welcome_body">Un launcher ligero de una sola pantalla: sus apps agrupadas por sección, su propio fondo, y una barra de estado limpia con reloj, red y VPN.</string>
     <string name="wizard_privacy_body">Aviso de privacidad — nada que conceder: Daemon TV no solicita ubicación, micrófono ni ejecuta servicios en segundo plano. Todo lo necesario se concedió al instalar.</string>
     <string name="wizard_home_title">Establecer como pantalla de inicio</string>
     <string name="wizard_already_default">✓ Hecho — Daemon TV ya es su launcher por defecto en este dispositivo.</string>
@@ -168,7 +129,7 @@
     <string name="wizard_vpn_none">No se detectó ninguna app VPN en este dispositivo.</string>
     <string name="wizard_vpn_skip">Omitir — ocultar botón VPN</string>
     <string name="wizard_done_title">Todo listo</string>
-    <string name="wizard_tips">Consejos:\n• Mantenga OK en cualquier app para opciones — mover, ocultar, info, forzar detención, desinstalar\n• Presione Arriba desde la fila superior para acceder a VPN, red, reloj y ajustes\n• El engranaje abre los ajustes del launcher: fondo, secciones, pantalla y más</string>
+    <string name="wizard_tips">Consejos:\n• Mantenga OK en cualquier app para opciones\n• Presione Arriba desde la fila superior para acceder a VPN, red, reloj y ajustes</string>
     <string name="wizard_rerun_note">Puede volver a ejecutar este asistente en cualquier momento desde Ajustes &gt; Acerca de.</string>
     <string name="wizard_start">Comenzar con Daemon TV</string>
     <string name="wizard_no_chooser">Este dispositivo no tiene selector de inicio — use el método ADB mostrado</string>
@@ -179,8 +140,4 @@
     <string name="item_language_sub">Idioma de la interfaz</string>
     <string name="lang_system">Idioma del sistema</string>
     <string name="cat_all_apps">Todas las apps</string>
-    <string name="all_apps_sub">Todas las apps instaladas, en automático</string>
-    <string name="cd_move_up">Subir</string>
-    <string name="cd_move_down">Bajar</string>
-    <string name="cd_delete_section">Eliminar sección</string>
 </resources>

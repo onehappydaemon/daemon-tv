@@ -39,12 +39,6 @@ object Actions {
         }
     }
 
-    /** Best-effort: clears the app from cached memory. True force-stop is in App info. */
-    fun close(context: Context, pkg: String) {
-        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
-        runCatching { am.killBackgroundProcesses(pkg) }
-    }
-
     fun openTvSettings(context: Context) {
         val xiaomiSettings = Intent("com.xiaomi.mitv.settings.SETTINGS")
             .setPackage("com.xiaomi.mitv.settings")

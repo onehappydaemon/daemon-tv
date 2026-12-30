@@ -2,9 +2,6 @@
 <resources>
 
     <!-- Noms des catégories par défaut (première installation) -->
-    <string name="cat_streaming">Streaming</string>
-    <string name="cat_games">Jeux</string>
-    <string name="cat_music">Musique</string>
     <string name="cat_apps">Applis</string>
 
     <!-- Noms des préréglages de fond d\'écran -->
@@ -15,17 +12,12 @@
     <string name="wp_charcoal">Charbon</string>
 
     <!-- Commun -->
-    <string name="done">Terminé</string>
-    <string name="save">Enregistrer</string>
     <string name="cancel">Annuler</string>
     <string name="next">Suivant</string>
     <string name="back">Retour</string>
     <string name="off">Désactivé</string>
 
     <!-- Barre d'état -->
-    <string name="cd_vpn">VPN</string>
-    <string name="cd_network">Réseau</string>
-    <string name="cd_settings">Paramètres</string>
 
     <!-- Menu appui long -->
     <string name="menu_open">Ouvrir</string>
@@ -58,10 +50,7 @@
     <string name="toast_config_bad">Fichier de sauvegarde invalide ou corrompu</string>
     <string name="item_android_settings">Paramètres Android</string>
     <string name="item_android_settings_sub">Ouvrir les paramètres système de l\'appareil</string>
-    <string name="item_sections">Sections</string>
-    <string name="item_sections_sub">Choisir les applis par section, renommer, réordonner</string>
     <string name="item_display">Affichage</string>
-    <string name="item_display_sub">Mode d\'affichage, noms, taille des icônes, espacement</string>
     <string name="item_wallpaper">Fond d\'écran</string>
     <string name="item_wallpaper_sub">Couleur ou photo statique, ou une vidéo</string>
     <string name="item_statusbar">Barre d\'état</string>
@@ -72,40 +61,15 @@
     <string name="item_about">À propos</string>
 
     <!-- Paramètres : affichage -->
-    <string name="section_layout">Disposition</string>
-    <string name="view_mode">Mode d\'affichage</string>
-    <string name="mode_carousel">Carrousel</string>
-    <string name="mode_grid">Grille</string>
-    <string name="mode_dock">Dock</string>
-    <string name="mode_carousel_desc">La sélection reste fixe — les icônes défilent dessous</string>
-    <string name="mode_grid_desc">Toutes les icônes tiennent à l\'écran — la sélection se déplace</string>
-    <string name="mode_dock_desc">Dock flottant en bas — Bas déplie sur fond flouté</string>
-    <string name="section_elements">Éléments</string>
-    <string name="section_names_label">Noms des sections</string>
-    <string name="section_size">Taille — chaque rangée contient autant d\'icônes que taille + espacement le permettent</string>
     <string name="ui_scale">Échelle de l\'interface</string>
     <string name="scale_auto">Auto</string>
     <string name="ui_scale_auto_sub">Compacte les TV haute densité pour un rendu identique sur chaque appareil</string>
-    <string name="roundness">Arrondi</string>
-    <string name="icon_size">Taille des icônes</string>
-    <string name="spacing">Espacement</string>
-    <string name="size_xs">XS</string>
-    <string name="size_s">Petit</string>
-    <string name="size_n">Normal</string>
-    <string name="size_l">Grand</string>
-    <string name="size_xl">XL</string>
 
     <!-- Paramètres : liste des applis -->
     <string name="app_hint">OK lance · ⓘ infos · corbeille désinstalle</string>
-    <string name="no_section">aucune section</string>
     <string name="hidden_tag">masquée</string>
 
     <!-- Paramètres : sections -->
-    <string name="section_row_sub">OK : choisir les applis de cette section</string>
-    <string name="add_section">Ajouter une section</string>
-    <string name="new_section">Nouvelle section</string>
-    <string name="rename_section">Renommer la section</string>
-    <string name="section_apps_sub">OK ajoute ou retire l\'appli de cette section</string>
 
     <!-- Paramètres : fond d'écran -->
     <string name="dim_label">Assombrissement</string>
@@ -137,8 +101,6 @@
     <string name="show_statusbar_sub">Une fois masquée, appuyez sur Haut depuis la première rangée pour la révéler (MENU ouvre aussi les paramètres)</string>
     <string name="clock_24h">Horloge 24 h</string>
     <string name="date_label">Date</string>
-    <string name="statusbar_glass">Fond en verre</string>
-    <string name="statusbar_glass_sub">Panneau derrière les icônes d\'état, comme le dock — suit le réglage d\'arrondi</string>
     <string name="show_vpn_button">Afficher le bouton VPN</string>
     <string name="vpn_opens">Le bouton VPN ouvre</string>
     <string name="vpn_system">Paramètres VPN système</string>
@@ -154,7 +116,6 @@
 
     <!-- Assistant -->
     <string name="wizard_welcome_title">Bienvenue dans Daemon TV</string>
-    <string name="wizard_welcome_body">Un launcher léger à écran unique : vos applis par section, votre fond d\'écran, et une barre d\'état sobre avec horloge, réseau et VPN.</string>
     <string name="wizard_privacy_body">Confidentialité — rien à accorder : Daemon TV ne demande ni localisation, ni micro, et n\'exécute aucun service en arrière-plan. Tout le nécessaire a été accordé à l\'installation.</string>
     <string name="wizard_home_title">Définir comme écran d\'accueil</string>
     <string name="wizard_already_default">✓ C\'est fait — Daemon TV est déjà votre launcher par défaut sur cet appareil.</string>
@@ -174,13 +135,9 @@
     <string name="wizard_vpn_none">Aucune appli VPN détectée sur cet appareil.</string>
     <string name="wizard_vpn_skip">Passer — masquer le bouton VPN</string>
     <string name="wizard_done_title">Tout est prêt</string>
-    <string name="wizard_tips">Astuces :\n• Maintenez OK sur une appli pour les options — déplacer, masquer, infos, forcer l\'arrêt, désinstaller\n• Appuyez sur Haut depuis la première rangée pour atteindre VPN, réseau, horloge et paramètres\n• L\'engrenage ouvre les paramètres du launcher : fond d\'écran, sections, affichage et plus</string>
+    <string name="wizard_tips">Astuces :\n• Maintenez OK sur une appli pour les options\n• Appuyez sur Haut depuis la première rangée pour atteindre VPN, réseau, horloge et paramètres</string>
     <string name="wizard_rerun_note">Vous pouvez relancer cet assistant à tout moment via Paramètres &gt; À propos.</string>
     <string name="wizard_start">Commencer avec Daemon TV</string>
     <string name="wizard_no_chooser">Cet appareil n\'a pas de sélecteur d\'accueil — utilisez la méthode ADB ci-dessus</string>
     <string name="cat_all_apps">Toutes les applis</string>
-    <string name="all_apps_sub">Toutes les applis installées, rempli automatiquement</string>
-    <string name="cd_move_up">Monter</string>
-    <string name="cd_move_down">Descendre</string>
-    <string name="cd_delete_section">Supprimer la section</string>
 </resources>

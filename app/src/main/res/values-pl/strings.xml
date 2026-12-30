@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <string name="cat_streaming">Streaming</string>
-    <string name="cat_games">Gry</string>
-    <string name="cat_music">Muzyka</string>
     <string name="cat_apps">Aplikacje</string>
 
     <string name="wp_midnight">Północ</string>
@@ -12,16 +9,11 @@
     <string name="wp_deep">Głębia</string>
     <string name="wp_charcoal">Węgiel</string>
 
-    <string name="done">Gotowe</string>
-    <string name="save">Zapisz</string>
     <string name="cancel">Anuluj</string>
     <string name="next">Dalej</string>
     <string name="back">Wstecz</string>
     <string name="off">Wył.</string>
 
-    <string name="cd_vpn">VPN</string>
-    <string name="cd_network">Sieć</string>
-    <string name="cd_settings">Ustawienia</string>
 
     <string name="menu_open">Otwórz</string>
     <string name="menu_move">Przenieś</string>
@@ -51,45 +43,17 @@
     <string name="toast_config_bad">Nieprawidłowy plik kopii zapasowej</string>
     <string name="item_android_settings">Ustawienia Androida</string>
     <string name="item_android_settings_sub">Otwórz ustawienia systemowe tego urządzenia</string>
-    <string name="item_sections">Sekcje</string>
-    <string name="item_sections_sub">Wybierz aplikacje według sekcji, zmień nazwy, zmień kolejność</string>
     <string name="item_display">Ekran</string>
-    <string name="item_display_sub">Tryb układu, nazwy, rozmiar ikon, odstępy</string>
     <string name="item_wallpaper">Tapeta</string>
     <string name="item_wallpaper_sub">Statyczny kolor lub zdjęcie albo wideo na żywo</string>
     <string name="item_statusbar">Pasek stanu</string>
     <string name="item_statusbar_sub">Widoczność, format zegara, aplikacja VPN</string>
     <string name="item_about">O aplikacji</string>
 
-    <string name="section_layout">Układ</string>
-    <string name="view_mode">Tryb widoku</string>
-    <string name="mode_carousel">Karuzela</string>
-    <string name="mode_grid">Siatka</string>
-    <string name="mode_dock">Dok</string>
-    <string name="mode_carousel_desc">Wybór pozostaje stały — ikony przewijają się pod nim</string>
-    <string name="mode_grid_desc">Wszystkie ikony na ekranie — wybór się porusza</string>
-    <string name="mode_dock_desc">Pływający dok na dole — W dół rozwija nad rozmytym tłem</string>
-    <string name="section_elements">Elementy</string>
-    <string name="section_names_label">Nazwy sekcji</string>
-    <string name="section_size">Rozmiar — każdy wiersz mieści tyle ikon, ile pozwala rozmiar + odstęp</string>
-    <string name="roundness">Zaokrąglenie</string>
-    <string name="icon_size">Rozmiar ikon</string>
-    <string name="spacing">Odstęp</string>
-    <string name="size_xs">XS</string>
-    <string name="size_s">Mały</string>
-    <string name="size_n">Normalny</string>
-    <string name="size_l">Duży</string>
-    <string name="size_xl">XL</string>
 
     <string name="app_hint">OK uruchamia · ⓘ informacje · kosz odinstalowuje</string>
-    <string name="no_section">brak sekcji</string>
     <string name="hidden_tag">ukryte</string>
 
-    <string name="section_row_sub">OK: wybierz aplikacje tej sekcji</string>
-    <string name="add_section">Dodaj sekcję</string>
-    <string name="new_section">Nowa sekcja</string>
-    <string name="rename_section">Zmień nazwę sekcji</string>
-    <string name="section_apps_sub">OK przełącza, czy aplikacja pojawia się w tej sekcji</string>
 
     <string name="dim_label">Przyciemnienie</string>
     <string name="dim_top_bottom">Góra &amp; dół</string>
@@ -119,8 +83,6 @@
     <string name="show_statusbar_sub">Gdy ukryty, naciśnij W górę z górnego wiersza, aby go pokazać (MENU również otwiera ustawienia)</string>
     <string name="clock_24h">Zegar 24-godzinny</string>
     <string name="date_label">Data</string>
-    <string name="statusbar_glass">Szklane tło</string>
-    <string name="statusbar_glass_sub">Panel za ikonami stanu, jak dok — podąża za ustawieniem zaokrąglenia</string>
     <string name="show_vpn_button">Pokaż przycisk VPN</string>
     <string name="vpn_opens">Przycisk VPN otwiera</string>
     <string name="vpn_system">Systemowe ustawienia VPN</string>
@@ -134,7 +96,6 @@
     <string name="rerun_wizard_sub">Konfiguracja domyślnego launchera i wskazówki na początek</string>
 
     <string name="wizard_welcome_title">Witamy w Daemon TV</string>
-    <string name="wizard_welcome_body">Lekki, jednoekranowy launcher: Twoje aplikacje pogrupowane według sekcji, własna tapeta i czysty pasek stanu z zegarem, siecią i VPN.</string>
     <string name="wizard_privacy_body">Uwaga o prywatności — nic do przyznania: Daemon TV nie żąda lokalizacji, mikrofonu i nie uruchamia usług w tle. Wszystko, czego potrzebuje, zostało przyznane podczas instalacji.</string>
     <string name="wizard_home_title">Ustaw jako ekran główny</string>
     <string name="wizard_already_default">✓ Gotowe — Daemon TV jest już domyślnym launcherem na tym urządzeniu.</string>
@@ -154,7 +115,7 @@
     <string name="wizard_vpn_none">Nie wykryto aplikacji VPN na tym urządzeniu.</string>
     <string name="wizard_vpn_skip">Pomiń — ukryj przycisk VPN</string>
     <string name="wizard_done_title">Wszystko gotowe</string>
-    <string name="wizard_tips">Wskazówki:\n• Przytrzymaj OK na dowolnej aplikacji, aby zobaczyć opcje — przenieś, ukryj, informacje o aplikacji, wymuś zatrzymanie, odinstaluj\n• Naciśnij W górę z górnego wiersza, aby uzyskać dostęp do VPN, sieci, zegara i ustawień\n• Koło zębate otwiera ustawienia launchera: tapeta, sekcje, ekran i więcej</string>
+    <string name="wizard_tips">Wskazówki:\n• Przytrzymaj OK na dowolnej aplikacji, aby zobaczyć opcje\n• Naciśnij W górę z górnego wiersza, aby uzyskać dostęp do VPN, sieci, zegara i ustawień</string>
     <string name="wizard_rerun_note">Możesz ponownie uruchomić tego kreatora w dowolnym momencie z Ustawienia &gt; O aplikacji.</string>
     <string name="wizard_start">Zacznij korzystać z Daemon TV</string>
     <string name="wizard_no_chooser">To urządzenie nie ma selektora ekranu głównego — użyj metody ADB pokazanej powyżej</string>
@@ -165,8 +126,4 @@
     <string name="item_language_sub">Język interfejsu</string>
     <string name="lang_system">Domyślny systemu</string>
     <string name="cat_all_apps">Wszystkie aplikacje</string>
-    <string name="all_apps_sub">Każda zainstalowana aplikacja, wypełniane automatycznie</string>
-    <string name="cd_move_up">W górę</string>
-    <string name="cd_move_down">W dół</string>
-    <string name="cd_delete_section">Usuń sekcję</string>
 </resources>

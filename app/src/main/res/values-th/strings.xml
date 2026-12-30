@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <string name="cat_streaming">สตรีมมิ่ง</string>
-    <string name="cat_games">เกม</string>
-    <string name="cat_music">เพลง</string>
     <string name="cat_apps">แอป</string>
 
     <string name="wp_midnight">เที่ยงคืน</string>
@@ -12,16 +9,11 @@
     <string name="wp_deep">ห้วงลึก</string>
     <string name="wp_charcoal">ถ่าน</string>
 
-    <string name="done">เสร็จ</string>
-    <string name="save">บันทึก</string>
     <string name="cancel">ยกเลิก</string>
     <string name="next">ถัดไป</string>
     <string name="back">กลับ</string>
     <string name="off">ปิด</string>
 
-    <string name="cd_vpn">VPN</string>
-    <string name="cd_network">เครือข่าย</string>
-    <string name="cd_settings">การตั้งค่า</string>
 
     <string name="menu_open">เปิด</string>
     <string name="menu_move">ย้าย</string>
@@ -51,45 +43,17 @@
     <string name="toast_config_bad">ไฟล์สำรองข้อมูลไม่ถูกต้อง</string>
     <string name="item_android_settings">การตั้งค่า Android</string>
     <string name="item_android_settings_sub">เปิดการตั้งค่าระบบของอุปกรณ์นี้</string>
-    <string name="item_sections">หมวดหมู่</string>
-    <string name="item_sections_sub">เลือกแอปตามหมวดหมู่ เปลี่ยนชื่อ จัดเรียงใหม่</string>
     <string name="item_display">การแสดงผล</string>
-    <string name="item_display_sub">โหมดเค้าโครง ชื่อ ขนาดไอคอน ระยะห่าง</string>
     <string name="item_wallpaper">วอลเปเปอร์</string>
     <string name="item_wallpaper_sub">สีหรือรูปภาพนิ่ง หรือวิดีโอสด</string>
     <string name="item_statusbar">แถบสถานะ</string>
     <string name="item_statusbar_sub">การมองเห็น รูปแบบนาฬิกา แอป VPN</string>
     <string name="item_about">เกี่ยวกับ</string>
 
-    <string name="section_layout">เค้าโครง</string>
-    <string name="view_mode">โหมดมุมมอง</string>
-    <string name="mode_carousel">แบบหมุน</string>
-    <string name="mode_grid">แบบตาราง</string>
-    <string name="mode_dock">แบบ dock</string>
-    <string name="mode_carousel_desc">ตำแหน่งที่เลือกคงที่ — ไอคอนเลื่อนอยู่ข้างใต้</string>
-    <string name="mode_grid_desc">ไอคอนทั้งหมดอยู่บนหน้าจอ — ตำแหน่งที่เลือกเคลื่อนที่</string>
-    <string name="mode_dock_desc">dock ลอยด้านล่าง — กดลงเพื่อขยายบนวอลเปเปอร์เบลอ</string>
-    <string name="section_elements">องค์ประกอบ</string>
-    <string name="section_names_label">ชื่อหมวดหมู่</string>
-    <string name="section_size">ขนาด — แต่ละแถวมีไอคอนมากเท่าที่ขนาด + ระยะห่างจะอนุญาต</string>
-    <string name="roundness">ความมน</string>
-    <string name="icon_size">ขนาดไอคอน</string>
-    <string name="spacing">ระยะห่าง</string>
-    <string name="size_xs">XS</string>
-    <string name="size_s">เล็ก</string>
-    <string name="size_n">ปกติ</string>
-    <string name="size_l">ใหญ่</string>
-    <string name="size_xl">XL</string>
 
     <string name="app_hint">OK เปิด · ⓘ ข้อมูล · ถังขยะถอนการติดตั้ง</string>
-    <string name="no_section">ไม่มีหมวดหมู่</string>
     <string name="hidden_tag">ซ่อนอยู่</string>
 
-    <string name="section_row_sub">OK: เลือกแอปของหมวดหมู่นี้</string>
-    <string name="add_section">เพิ่มหมวดหมู่</string>
-    <string name="new_section">หมวดหมู่ใหม่</string>
-    <string name="rename_section">เปลี่ยนชื่อหมวดหมู่</string>
-    <string name="section_apps_sub">OK สลับว่าแอปจะปรากฏในหมวดหมู่นี้หรือไม่</string>
 
     <string name="dim_label">การทำให้มืด</string>
     <string name="dim_top_bottom">บน &amp; ล่าง</string>
@@ -119,8 +83,6 @@
     <string name="show_statusbar_sub">เมื่อซ่อนอยู่ กดขึ้นจากแถวบนสุดเพื่อแสดง (MENU ยังเปิดการตั้งค่าด้วย)</string>
     <string name="clock_24h">นาฬิกา 24 ชม.</string>
     <string name="date_label">วันที่</string>
-    <string name="statusbar_glass">พื้นหลังแบบกระจก</string>
-    <string name="statusbar_glass_sub">แผงด้านหลังไอคอนสถานะ เช่นเดียวกับ dock — ตามการตั้งค่าความมน</string>
     <string name="show_vpn_button">แสดงปุ่ม VPN</string>
     <string name="vpn_opens">ปุ่ม VPN เปิด</string>
     <string name="vpn_system">การตั้งค่า VPN ของระบบ</string>
@@ -134,7 +96,6 @@
     <string name="rerun_wizard_sub">การตั้งค่าลอนเชอร์เริ่มต้นและเคล็ดลับการใช้งานครั้งแรก</string>
 
     <string name="wizard_welcome_title">ยินดีต้อนรับสู่ Daemon TV</string>
-    <string name="wizard_welcome_body">ลอนเชอร์หน้าจอเดียวที่เบา: แอปของคุณจัดกลุ่มตามหมวดหมู่ วอลเปเปอร์ของคุณเอง และแถบสถานะที่สะอาดพร้อมนาฬิกา เครือข่าย และ VPN</string>
     <string name="wizard_privacy_body">หมายเหตุความเป็นส่วนตัว — ไม่ต้องอนุญาตอะไร: Daemon TV ไม่ขอตำแหน่งที่ตั้ง ไมโครโฟน และไม่รันบริการพื้นหลัง ทุกสิ่งที่จำเป็นได้รับอนุญาตตั้งแต่การติดตั้ง</string>
     <string name="wizard_home_title">ตั้งเป็นหน้าจอหลัก</string>
     <string name="wizard_already_default">✓ เรียบร้อย — Daemon TV เป็นลอนเชอร์เริ่มต้นของคุณบนอุปกรณ์นี้แล้ว</string>
@@ -154,7 +115,7 @@
     <string name="wizard_vpn_none">ไม่พบแอป VPN บนอุปกรณ์นี้</string>
     <string name="wizard_vpn_skip">ข้าม — ซ่อนปุ่ม VPN</string>
     <string name="wizard_done_title">ทุกอย่างพร้อมแล้ว</string>
-    <string name="wizard_tips">เคล็ดลับ:\n• กด OK ค้างบนแอปใดก็ได้เพื่อดูตัวเลือก — ย้าย ซ่อน ข้อมูลแอป บังคับหยุด ถอนการติดตั้ง\n• กดขึ้นจากแถวบนสุดเพื่อเข้าถึง VPN เครือข่าย นาฬิกา และการตั้งค่า\n• ไอคอนเฟืองเปิดการตั้งค่าลอนเชอร์: วอลเปเปอร์ หมวดหมู่ การแสดงผล และอื่นๆ</string>
+    <string name="wizard_tips">เคล็ดลับ:\n• กด OK ค้างบนแอปใดก็ได้เพื่อดูตัวเลือก\n• กดขึ้นจากแถวบนสุดเพื่อเข้าถึง VPN เครือข่าย นาฬิกา และการตั้งค่า</string>
     <string name="wizard_rerun_note">คุณสามารถเรียกใช้ตัวช่วยนี้ใหม่ได้ทุกเมื่อจากการตั้งค่า &gt; เกี่ยวกับ</string>
     <string name="wizard_start">เริ่มใช้ Daemon TV</string>
     <string name="wizard_no_chooser">อุปกรณ์นี้ไม่มีตัวเลือกหน้าจอหลัก — ใช้วิธี ADB ที่แสดงด้านบน</string>
@@ -165,8 +126,4 @@
     <string name="item_language_sub">ภาษาของอินเทอร์เฟซ</string>
     <string name="lang_system">ค่าเริ่มต้นของระบบ</string>
     <string name="cat_all_apps">แอปทั้งหมด</string>
-    <string name="all_apps_sub">ทุกแอปที่ติดตั้ง เติมอัตโนมัติ</string>
-    <string name="cd_move_up">เลื่อนขึ้น</string>
-    <string name="cd_move_down">เลื่อนลง</string>
-    <string name="cd_delete_section">ลบส่วน</string>
 </resources>

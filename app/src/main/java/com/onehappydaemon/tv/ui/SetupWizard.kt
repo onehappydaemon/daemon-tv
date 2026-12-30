@@ -123,7 +123,7 @@ fun SetupWizard(onDone: () -> Unit, onVpnChosen: (String?) -> Unit) {
             when (step) {
                 0 -> {
                     Title(stringResource(R.string.wizard_welcome_title))
-                    Body(stringResource(R.string.wizard_welcome_body))
+                    Body(stringResource(R.string.about_desc))
                     Body(stringResource(R.string.wizard_privacy_body))
                     NavRow(nextLabel = stringResource(R.string.next)) { step = 1 }
                 }

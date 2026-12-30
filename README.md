@@ -18,20 +18,17 @@
 
 One screen, remote-driven, for 1080p and 4K TVs. No network requests out of the box — the wallpaper is a local gradient and settings live in a single file on the device.
 
-![Live aerial wallpaper and app dock](docs/img/aerial.png)
-
 ---
 
 ## Features
 
-- **Three layouts** — Carousel, Grid, or a floating glass Dock (press **Down** to expand to the full grid).
-- **Sections** you rename, reorder and fill; an app can appear in several. New installs go to the first section.
+- **Home, Apps and Inputs** with a favorites row you can edit and reorder.
 - **Wallpapers** — gradients, your own photo, a looping video, or optional built-in aerial videos (Apple / Amazon / community, streamed only when enabled), with speed control and cross-fades.
-- **Save & load** your full configuration — categories, layout, wallpaper, and all settings — as a JSON file.
+- **Save & load** favorites, wallpaper and other settings as a JSON file.
 - **18 languages** with a dedicated language picker in Launcher settings.
-- **Adjustable** icon size, spacing, corner roundness, interface scale, dimming, and an optional glass status-bar panel.
+- **Adjustable** interface scale and wallpaper dimming.
 - **Status row** — clock, network state, optional VPN button.
-- **D-pad only** — text entry happens only inside dialogs.
+- **D-pad navigation** across the launcher and its settings.
 
 ---
 
@@ -109,7 +106,7 @@ The built-in setup wizard walks through this with your TV's IP pre-filled. No co
 
 ## Privacy
 
-No ads, analytics, accounts or background services. The only network use is optional aerial-video streaming, off by default. Sections, ordering, hidden apps and wallpaper stay in one local file.
+No ads, analytics, accounts or background services. The only network use is optional aerial-video streaming, off by default. Favorites, hidden apps and wallpaper settings stay on the device.
 
 ## License
 
@@ -143,17 +140,14 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Adding a language is copying `values/str
 
 单屏、遥控器操作，支持 1080p 与 4K 电视。开箱不联网——壁纸是本地渐变，设置存在设备上的单个文件里。
 
-![航拍视频壁纸和应用底栏](docs/img/aerial.png)
-
 ---
 
 ## 功能
 
-- **三种布局**——轮播、网格，或悬浮玻璃底栏 Dock（按「下」展开为完整网格）。
-- **分区**可自行重命名、排序、填充；一个应用可归入多个分区。新安装的应用进入第一个分区。
+- **主页、应用与输入源**。可编辑主页收藏并调整顺序。
 - **壁纸**——渐变、你自己的照片、循环视频，或可选的内置航拍视频（Apple / Amazon / 社区，仅在开启时才联网），带速度控制与淡入淡出。
-- **可调**图标大小、间距、圆角、界面缩放、暗化，以及可选的玻璃状态栏面板。
-- **保存与加载**完整配置——分类、布局、壁纸及所有设置导出为 JSON 文件。
+- **可调**界面缩放与壁纸亮度。
+- **保存与加载**收藏、壁纸和其他设置，支持 JSON 文件。
 - **18 种语言**（另加英文），在启动器设置中可选择语言。
   العربية · Deutsch · Español · Français · हिन्दी · Bahasa Indonesia · Italiano · 日本語 · 한국어 · Nederlands · Polski · Português · Русский · ไทย · Türkçe · Tiếng Việt · 中文。
 
@@ -233,7 +227,7 @@ adb shell pm disable-user --user 0 com.google.android.tungsten.setupwraith   # �
 
 ## 隐私
 
-无广告、分析、账户或后台服务。唯一的联网是可选的航拍视频播放，默认关闭。分区、排序、隐藏应用与壁纸都存在一个本地文件中。
+无广告、分析、账户或后台服务。唯一的联网是可选的航拍视频播放，默认关闭。收藏、隐藏应用和壁纸设置均保存在设备上。
 
 ## 许可证
 

@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <string name="cat_streaming">스트리밍</string>
-    <string name="cat_games">게임</string>
-    <string name="cat_music">음악</string>
     <string name="cat_apps">앱</string>
 
     <string name="wp_midnight">미드나잇</string>
@@ -12,16 +9,11 @@
     <string name="wp_deep">딥</string>
     <string name="wp_charcoal">차콜</string>
 
-    <string name="done">완료</string>
-    <string name="save">저장</string>
     <string name="cancel">취소</string>
     <string name="next">다음</string>
     <string name="back">뒤로</string>
     <string name="off">끄기</string>
 
-    <string name="cd_vpn">VPN</string>
-    <string name="cd_network">네트워크</string>
-    <string name="cd_settings">설정</string>
 
     <string name="menu_open">열기</string>
     <string name="menu_move">이동</string>
@@ -51,45 +43,17 @@
     <string name="toast_config_bad">잘못된 백업 파일</string>
     <string name="item_android_settings">Android 설정</string>
     <string name="item_android_settings_sub">이 기기의 시스템 설정 열기</string>
-    <string name="item_sections">섹션</string>
-    <string name="item_sections_sub">섹션별 앱 선택, 이름 변경, 순서 조정</string>
     <string name="item_display">디스플레이</string>
-    <string name="item_display_sub">레이아웃 모드, 이름, 아이콘 크기, 간격</string>
     <string name="item_wallpaper">배경화면</string>
     <string name="item_wallpaper_sub">정적 색상 또는 사진, 혹은 동영상</string>
     <string name="item_statusbar">상태 표시줄</string>
     <string name="item_statusbar_sub">표시 여부, 시계 형식, VPN 앱</string>
     <string name="item_about">정보</string>
 
-    <string name="section_layout">레이아웃</string>
-    <string name="view_mode">보기 모드</string>
-    <string name="mode_carousel">캐러셀</string>
-    <string name="mode_grid">그리드</string>
-    <string name="mode_dock">독</string>
-    <string name="mode_carousel_desc">선택 위치 고정 — 아이콘이 아래로 스크롤</string>
-    <string name="mode_grid_desc">모든 아이콘이 화면에 표시 — 선택이 이동</string>
-    <string name="mode_dock_desc">하단 플로팅 독 — 아래 키로 흐린 배경 위에 확장</string>
-    <string name="section_elements">요소</string>
-    <string name="section_names_label">섹션 이름</string>
-    <string name="section_size">크기 — 각 행에는 크기 + 간격이 허용하는 만큼 아이콘이 표시됩니다</string>
-    <string name="roundness">둥글기</string>
-    <string name="icon_size">아이콘 크기</string>
-    <string name="spacing">간격</string>
-    <string name="size_xs">XS</string>
-    <string name="size_s">작게</string>
-    <string name="size_n">보통</string>
-    <string name="size_l">크게</string>
-    <string name="size_xl">XL</string>
 
     <string name="app_hint">OK 실행 · ⓘ 정보 · 휴지통 삭제</string>
-    <string name="no_section">섹션 없음</string>
     <string name="hidden_tag">숨김</string>
 
-    <string name="section_row_sub">OK: 이 섹션의 앱 선택</string>
-    <string name="add_section">섹션 추가</string>
-    <string name="new_section">새 섹션</string>
-    <string name="rename_section">섹션 이름 변경</string>
-    <string name="section_apps_sub">OK를 누르면 앱이 이 섹션에 표시될지 전환됩니다</string>
 
     <string name="dim_label">어둡게</string>
     <string name="dim_top_bottom">위 &amp; 아래</string>
@@ -119,8 +83,6 @@
     <string name="show_statusbar_sub">숨겨진 경우 맨 위 행에서 위 키를 누르면 표시됩니다 (MENU로도 설정 열기 가능)</string>
     <string name="clock_24h">24시간제</string>
     <string name="date_label">날짜</string>
-    <string name="statusbar_glass">유리 배경</string>
-    <string name="statusbar_glass_sub">독과 같은 상태 아이콘 뒤의 패널 — 둥글기 설정을 따릅니다</string>
     <string name="show_vpn_button">VPN 버튼 표시</string>
     <string name="vpn_opens">VPN 버튼으로 열기</string>
     <string name="vpn_system">시스템 VPN 설정</string>
@@ -134,7 +96,6 @@
     <string name="rerun_wizard_sub">기본 런처 설정 및 첫 실행 팁</string>
 
     <string name="wizard_welcome_title">Daemon TV에 오신 것을 환영합니다</string>
-    <string name="wizard_welcome_body">가벼운 단일 화면 런처: 앱을 섹션별로 그룹화하고, 나만의 배경화면, 시계, 네트워크 및 VPN이 있는 깔끔한 상태 표시줄.</string>
     <string name="wizard_privacy_body">개인정보 보호 — 허용할 사항 없음: Daemon TV는 위치, 마이크를 요청하지 않으며 백그라운드 서비스를 실행하지 않습니다. 필요한 모든 것은 설치 시 허용되었습니다.</string>
     <string name="wizard_home_title">홈 화면으로 설정</string>
     <string name="wizard_already_default">✓ 완료 — Daemon TV가 이미 이 기기의 기본 런처입니다.</string>
@@ -154,7 +115,7 @@
     <string name="wizard_vpn_none">이 기기에서 VPN 앱이 감지되지 않았습니다.</string>
     <string name="wizard_vpn_skip">건너뛰기 — VPN 버튼 숨기기</string>
     <string name="wizard_done_title">모두 준비되었습니다</string>
-    <string name="wizard_tips">팁:\n• 앱에서 OK를 길게 누르면 옵션 — 이동, 숨기기, 앱 정보, 강제 중지, 삭제\n• 맨 위 행에서 위 키를 누르면 VPN, 네트워크, 시계 및 설정에 접근\n• 기어 아이콘으로 런처 설정 열기: 배경화면, 섹션, 디스플레이 등</string>
+    <string name="wizard_tips">팁:\n• 앱에서 OK를 길게 누르면 옵션\n• 맨 위 행에서 위 키를 누르면 VPN, 네트워크, 시계 및 설정에 접근</string>
     <string name="wizard_rerun_note">이 마법사는 설정 &gt; 정보에서 언제든지 다시 실행할 수 있습니다.</string>
     <string name="wizard_start">Daemon TV 사용 시작</string>
     <string name="wizard_no_chooser">이 기기에는 홈 선택기가 없습니다 — 위에 표시된 ADB 방법을 사용하세요</string>
@@ -165,8 +126,4 @@
     <string name="item_language_sub">인터페이스 언어</string>
     <string name="lang_system">시스템 기본값</string>
     <string name="cat_all_apps">모든 앱</string>
-    <string name="all_apps_sub">설치된 모든 앱, 자동으로 채워짐</string>
-    <string name="cd_move_up">위로 이동</string>
-    <string name="cd_move_down">아래로 이동</string>
-    <string name="cd_delete_section">섹션 삭제</string>
 </resources>

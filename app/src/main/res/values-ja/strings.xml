@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <string name="cat_streaming">ストリーミング</string>
-    <string name="cat_games">ゲーム</string>
-    <string name="cat_music">音楽</string>
     <string name="cat_apps">アプリ</string>
 
     <string name="wp_midnight">ミッドナイト</string>
@@ -12,16 +9,11 @@
     <string name="wp_deep">ディープ</string>
     <string name="wp_charcoal">チャコール</string>
 
-    <string name="done">完了</string>
-    <string name="save">保存</string>
     <string name="cancel">キャンセル</string>
     <string name="next">次へ</string>
     <string name="back">戻る</string>
     <string name="off">オフ</string>
 
-    <string name="cd_vpn">VPN</string>
-    <string name="cd_network">ネットワーク</string>
-    <string name="cd_settings">設定</string>
 
     <string name="menu_open">開く</string>
     <string name="menu_move">移動</string>
@@ -51,45 +43,17 @@
     <string name="toast_config_bad">無効または破損したバックアップファイル</string>
     <string name="item_android_settings">Android設定</string>
     <string name="item_android_settings_sub">このデバイスのシステム設定を開く</string>
-    <string name="item_sections">セクション</string>
-    <string name="item_sections_sub">セクションごとにアプリを選択、名前変更、並べ替え</string>
     <string name="item_display">表示</string>
-    <string name="item_display_sub">レイアウトモード、名前、アイコンサイズ、間隔</string>
     <string name="item_wallpaper">壁紙</string>
     <string name="item_wallpaper_sub">静止画の色や写真、または動画</string>
     <string name="item_statusbar">ステータスバー</string>
     <string name="item_statusbar_sub">表示、時計形式、VPNアプリ</string>
     <string name="item_about">について</string>
 
-    <string name="section_layout">レイアウト</string>
-    <string name="view_mode">表示モード</string>
-    <string name="mode_carousel">カルーセル</string>
-    <string name="mode_grid">グリッド</string>
-    <string name="mode_dock">ドック</string>
-    <string name="mode_carousel_desc">選択位置は固定 — アイコンがその下をスクロール</string>
-    <string name="mode_grid_desc">すべてのアイコンが画面内に収まる — 選択が移動</string>
-    <string name="mode_dock_desc">下部にフローティングドック — 下キーでぼかし壁紙上に展開</string>
-    <string name="section_elements">要素</string>
-    <string name="section_names_label">セクション名</string>
-    <string name="section_size">サイズ — 行にはサイズと間隔が許す限りのアイコンが収まります</string>
-    <string name="roundness">丸み</string>
-    <string name="icon_size">アイコンサイズ</string>
-    <string name="spacing">間隔</string>
-    <string name="size_xs">XS</string>
-    <string name="size_s">小</string>
-    <string name="size_n">標準</string>
-    <string name="size_l">大</string>
-    <string name="size_xl">XL</string>
 
     <string name="app_hint">OKで起動 · ⓘ 情報 · ゴミ箱でアンインストール</string>
-    <string name="no_section">セクションなし</string>
     <string name="hidden_tag">非表示</string>
 
-    <string name="section_row_sub">OK: このセクションのアプリを選択</string>
-    <string name="add_section">セクションを追加</string>
-    <string name="new_section">新しいセクション</string>
-    <string name="rename_section">セクション名を変更</string>
-    <string name="section_apps_sub">OKでアプリの表示/非表示を切り替え</string>
 
     <string name="dim_label">暗化</string>
     <string name="dim_top_bottom">上部 &amp; 下部</string>
@@ -119,8 +83,6 @@
     <string name="show_statusbar_sub">非表示時は、最上段から上キーで表示（MENUでも設定を開けます）</string>
     <string name="clock_24h">24時間表示</string>
     <string name="date_label">日付</string>
-    <string name="statusbar_glass">ガラス背景</string>
-    <string name="statusbar_glass_sub">ドックのようなステータスアイコン背後のパネル — 丸み設定に追従</string>
     <string name="show_vpn_button">VPNボタンを表示</string>
     <string name="vpn_opens">VPNボタンで開く</string>
     <string name="vpn_system">システムVPN設定</string>
@@ -134,7 +96,6 @@
     <string name="rerun_wizard_sub">デフォルトランチャーの設定と初回ヒント</string>
 
     <string name="wizard_welcome_title">Daemon TVへようこそ</string>
-    <string name="wizard_welcome_body">軽量シングルスクリーンランチャー：アプリをセクション別に整理、お好みの壁紙、時計・ネットワーク・VPN付きのクリーンなステータスバー。</string>
     <string name="wizard_privacy_body">プライバシーについて — 許可は不要：Daemon TVは位置情報、マイクを要求せず、バックグラウンドサービスも実行しません。必要なものはすべてインストール時に許可済みです。</string>
     <string name="wizard_home_title">ホーム画面に設定</string>
     <string name="wizard_already_default">✓ 完了 — Daemon TVは既にこのデバイスのデフォルトランチャーです。</string>
@@ -154,7 +115,7 @@
     <string name="wizard_vpn_none">このデバイスにVPNアプリは検出されませんでした。</string>
     <string name="wizard_vpn_skip">スキップ — VPNボタンを非表示</string>
     <string name="wizard_done_title">準備完了</string>
-    <string name="wizard_tips">ヒント:\n• アプリ上でOK長押しでオプション — 移動、非表示、アプリ情報、強制停止、アンインストール\n• 最上段から上キーでVPN、ネットワーク、時計、設定にアクセス\n• 歯車アイコンでランチャー設定を開く：壁紙、セクション、表示など</string>
+    <string name="wizard_tips">ヒント:\n• アプリ上でOK長押しでオプション\n• 最上段から上キーでVPN、ネットワーク、時計、設定にアクセス</string>
     <string name="wizard_rerun_note">このウィザードは設定 &gt; についてからいつでも再実行できます。</string>
     <string name="wizard_start">Daemon TVを使い始める</string>
     <string name="wizard_no_chooser">このデバイスにはホーム選択機能がありません — 上記のADB方法を使用してください</string>
@@ -165,8 +126,4 @@
     <string name="item_language_sub">インターフェースの言語</string>
     <string name="lang_system">システムのデフォルト</string>
     <string name="cat_all_apps">すべてのアプリ</string>
-    <string name="all_apps_sub">インストール済みの全アプリを自動表示</string>
-    <string name="cd_move_up">上へ移動</string>
-    <string name="cd_move_down">下へ移動</string>
-    <string name="cd_delete_section">セクションを削除</string>
 </resources>

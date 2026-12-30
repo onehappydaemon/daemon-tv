@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <string name="cat_streaming">Streaming</string>
-    <string name="cat_games">Giochi</string>
-    <string name="cat_music">Musica</string>
     <string name="cat_apps">App</string>
 
     <string name="wp_midnight">Mezzanotte</string>
@@ -12,16 +9,11 @@
     <string name="wp_deep">Abisso</string>
     <string name="wp_charcoal">Carbone</string>
 
-    <string name="done">Fatto</string>
-    <string name="save">Salva</string>
     <string name="cancel">Annulla</string>
     <string name="next">Avanti</string>
     <string name="back">Indietro</string>
     <string name="off">Spento</string>
 
-    <string name="cd_vpn">VPN</string>
-    <string name="cd_network">Rete</string>
-    <string name="cd_settings">Impostazioni</string>
 
     <string name="menu_open">Apri</string>
     <string name="menu_move">Sposta</string>
@@ -51,45 +43,17 @@
     <string name="toast_config_bad">File di backup non valido o corrotto</string>
     <string name="item_android_settings">Impostazioni Android</string>
     <string name="item_android_settings_sub">Apri le impostazioni di sistema del dispositivo</string>
-    <string name="item_sections">Sezioni</string>
-    <string name="item_sections_sub">Scegli le app per sezione, rinomina, riordina</string>
     <string name="item_display">Schermo</string>
-    <string name="item_display_sub">Modalità layout, nomi, dimensione icone, spaziatura</string>
     <string name="item_wallpaper">Sfondo</string>
     <string name="item_wallpaper_sub">Colore statico o foto, o un video in tempo reale</string>
     <string name="item_statusbar">Barra di stato</string>
     <string name="item_statusbar_sub">Visibilità, formato orologio, app VPN</string>
     <string name="item_about">Informazioni</string>
 
-    <string name="section_layout">Layout</string>
-    <string name="view_mode">Modalità di visualizzazione</string>
-    <string name="mode_carousel">Carosello</string>
-    <string name="mode_grid">Griglia</string>
-    <string name="mode_dock">Dock</string>
-    <string name="mode_carousel_desc">La selezione rimane fissa — le icone scorrono sotto</string>
-    <string name="mode_grid_desc">Tutte le icone sullo schermo — la selezione si sposta</string>
-    <string name="mode_dock_desc">Dock fluttuante in basso — Giù espande su sfondo sfocato</string>
-    <string name="section_elements">Elementi</string>
-    <string name="section_names_label">Nomi delle sezioni</string>
-    <string name="section_size">Dimensione — ogni riga contiene tante icone quante dimensione + spaziatura consentono</string>
-    <string name="roundness">Arrotondamento</string>
-    <string name="icon_size">Dimensione icone</string>
-    <string name="spacing">Spaziatura</string>
-    <string name="size_xs">XS</string>
-    <string name="size_s">Piccolo</string>
-    <string name="size_n">Normale</string>
-    <string name="size_l">Grande</string>
-    <string name="size_xl">XL</string>
 
     <string name="app_hint">OK avvia · ⓘ info · cestino disinstalla</string>
-    <string name="no_section">nessuna sezione</string>
     <string name="hidden_tag">nascosta</string>
 
-    <string name="section_row_sub">OK: scegli le app di questa sezione</string>
-    <string name="add_section">Aggiungi sezione</string>
-    <string name="new_section">Nuova sezione</string>
-    <string name="rename_section">Rinomina sezione</string>
-    <string name="section_apps_sub">OK attiva/disattiva l\'app in questa sezione</string>
 
     <string name="dim_label">Oscuramento</string>
     <string name="dim_top_bottom">Alto &amp; basso</string>
@@ -119,8 +83,6 @@
     <string name="show_statusbar_sub">Quando nascosta, premi Su dalla prima riga per mostrarla (MENU apre anche le impostazioni)</string>
     <string name="clock_24h">Orologio 24h</string>
     <string name="date_label">Data</string>
-    <string name="statusbar_glass">Sfondo in vetro</string>
-    <string name="statusbar_glass_sub">Pannello dietro le icone di stato, come il dock — segue l\'impostazione di arrotondamento</string>
     <string name="show_vpn_button">Mostra pulsante VPN</string>
     <string name="vpn_opens">Il pulsante VPN apre</string>
     <string name="vpn_system">Impostazioni VPN di sistema</string>
@@ -134,7 +96,6 @@
     <string name="rerun_wizard_sub">Configurazione launcher predefinito e suggerimenti iniziali</string>
 
     <string name="wizard_welcome_title">Benvenuto in Daemon TV</string>
-    <string name="wizard_welcome_body">Un launcher leggero a schermo singolo: le tue app raggruppate per sezione, il tuo sfondo e una barra di stato pulita con orologio, rete e VPN.</string>
     <string name="wizard_privacy_body">Nota sulla privacy — nulla da concedere: Daemon TV non richiede posizione, microfono e non esegue servizi in background. Tutto ciò di cui ha bisogno è stato concesso all\'installazione.</string>
     <string name="wizard_home_title">Imposta come schermata Home</string>
     <string name="wizard_already_default">✓ Fatto — Daemon TV è già il tuo launcher predefinito su questo dispositivo.</string>
@@ -154,7 +115,7 @@
     <string name="wizard_vpn_none">Nessuna app VPN rilevata su questo dispositivo.</string>
     <string name="wizard_vpn_skip">Salta — nascondi pulsante VPN</string>
     <string name="wizard_done_title">Tutto pronto</string>
-    <string name="wizard_tips">Suggerimenti:\n• Tieni premuto OK su qualsiasi app per le opzioni — sposta, nascondi, info app, forza arresto, disinstalla\n• Premi Su dalla prima riga per accedere a VPN, rete, orologio e impostazioni\n• L\'ingranaggio apre le impostazioni del launcher: sfondo, sezioni, schermo e altro</string>
+    <string name="wizard_tips">Suggerimenti:\n• Tieni premuto OK su qualsiasi app per le opzioni\n• Premi Su dalla prima riga per accedere a VPN, rete, orologio e impostazioni</string>
     <string name="wizard_rerun_note">Puoi eseguire di nuovo questa procedura guidata in qualsiasi momento da Impostazioni &gt; Informazioni.</string>
     <string name="wizard_start">Inizia a usare Daemon TV</string>
     <string name="wizard_no_chooser">Questo dispositivo non ha un selettore Home — usa il metodo ADB mostrato sopra</string>
@@ -165,8 +126,4 @@
     <string name="item_language_sub">Lingua dell\'interfaccia</string>
     <string name="lang_system">Predefinita di sistema</string>
     <string name="cat_all_apps">Tutte le app</string>
-    <string name="all_apps_sub">Ogni app installata, riempita automaticamente</string>
-    <string name="cd_move_up">Sposta su</string>
-    <string name="cd_move_down">Sposta giù</string>
-    <string name="cd_delete_section">Elimina sezione</string>
 </resources>

@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <string name="cat_streaming">Streaming</string>
-    <string name="cat_games">Game</string>
-    <string name="cat_music">Musik</string>
     <string name="cat_apps">Aplikasi</string>
 
     <string name="wp_midnight">Tengah Malam</string>
@@ -12,16 +9,11 @@
     <string name="wp_deep">Dalam</string>
     <string name="wp_charcoal">Arang</string>
 
-    <string name="done">Selesai</string>
-    <string name="save">Simpan</string>
     <string name="cancel">Batal</string>
     <string name="next">Lanjut</string>
     <string name="back">Kembali</string>
     <string name="off">Mati</string>
 
-    <string name="cd_vpn">VPN</string>
-    <string name="cd_network">Jaringan</string>
-    <string name="cd_settings">Pengaturan</string>
 
     <string name="menu_open">Buka</string>
     <string name="menu_move">Pindahkan</string>
@@ -51,45 +43,17 @@
     <string name="toast_config_bad">File cadangan tidak valid atau rusak</string>
     <string name="item_android_settings">Pengaturan Android</string>
     <string name="item_android_settings_sub">Buka pengaturan sistem perangkat ini</string>
-    <string name="item_sections">Bagian</string>
-    <string name="item_sections_sub">Pilih aplikasi per bagian, ganti nama, urutkan ulang</string>
     <string name="item_display">Tampilan</string>
-    <string name="item_display_sub">Mode tata letak, nama, ukuran ikon, jarak</string>
     <string name="item_wallpaper">Wallpaper</string>
     <string name="item_wallpaper_sub">Warna statis atau foto, atau video hidup</string>
     <string name="item_statusbar">Status bar</string>
     <string name="item_statusbar_sub">Visibilitas, format jam, aplikasi VPN</string>
     <string name="item_about">Tentang</string>
 
-    <string name="section_layout">Tata letak</string>
-    <string name="view_mode">Mode tampilan</string>
-    <string name="mode_carousel">Karusel</string>
-    <string name="mode_grid">Kotak</string>
-    <string name="mode_dock">Dock</string>
-    <string name="mode_carousel_desc">Pilihan tetap — ikon bergulir di bawahnya</string>
-    <string name="mode_grid_desc">Semua ikon di layar — pilihan yang bergerak</string>
-    <string name="mode_dock_desc">Dock mengambang di bawah — Bawah memperluas di atas wallpaper buram</string>
-    <string name="section_elements">Elemen</string>
-    <string name="section_names_label">Nama bagian</string>
-    <string name="section_size">Ukuran — setiap baris memuat ikon sebanyak yang diizinkan ukuran + jarak</string>
-    <string name="roundness">Kelengkungan</string>
-    <string name="icon_size">Ukuran ikon</string>
-    <string name="spacing">Jarak</string>
-    <string name="size_xs">XS</string>
-    <string name="size_s">Kecil</string>
-    <string name="size_n">Normal</string>
-    <string name="size_l">Besar</string>
-    <string name="size_xl">XL</string>
 
     <string name="app_hint">OK meluncurkan · ⓘ info · tong sampah mencopot</string>
-    <string name="no_section">tanpa bagian</string>
     <string name="hidden_tag">tersembunyi</string>
 
-    <string name="section_row_sub">OK: pilih aplikasi bagian ini</string>
-    <string name="add_section">Tambah bagian</string>
-    <string name="new_section">Bagian baru</string>
-    <string name="rename_section">Ganti nama bagian</string>
-    <string name="section_apps_sub">OK mengalihkan apakah aplikasi muncul di bagian ini</string>
 
     <string name="dim_label">Peredupan</string>
     <string name="dim_top_bottom">Atas &amp; bawah</string>
@@ -119,8 +83,6 @@
     <string name="show_statusbar_sub">Saat tersembunyi, tekan Atas dari baris teratas untuk menampilkan (MENU juga membuka pengaturan)</string>
     <string name="clock_24h">Jam 24 jam</string>
     <string name="date_label">Tanggal</string>
-    <string name="statusbar_glass">Latar kaca</string>
-    <string name="statusbar_glass_sub">Panel di belakang ikon status, seperti dock — mengikuti pengaturan kelengkungan</string>
     <string name="show_vpn_button">Tampilkan tombol VPN</string>
     <string name="vpn_opens">Tombol VPN membuka</string>
     <string name="vpn_system">Pengaturan VPN sistem</string>
@@ -134,7 +96,6 @@
     <string name="rerun_wizard_sub">Penyiapan launcher default dan tips pertama kali</string>
 
     <string name="wizard_welcome_title">Selamat datang di Daemon TV</string>
-    <string name="wizard_welcome_body">Launcher ringan satu layar: aplikasi Anda dikelompokkan berdasarkan bagian, wallpaper Anda sendiri, dan status bar bersih dengan jam, jaringan, dan VPN.</string>
     <string name="wizard_privacy_body">Catatan privasi — tidak ada yang perlu diberikan: Daemon TV tidak meminta lokasi, mikrofon, dan tidak menjalankan layanan latar belakang. Semua yang dibutuhkan telah diberikan saat instalasi.</string>
     <string name="wizard_home_title">Atur sebagai layar utama</string>
     <string name="wizard_already_default">✓ Selesai — Daemon TV sudah menjadi launcher default Anda di perangkat ini.</string>
@@ -154,7 +115,7 @@
     <string name="wizard_vpn_none">Tidak ada aplikasi VPN terdeteksi di perangkat ini.</string>
     <string name="wizard_vpn_skip">Lewati — sembunyikan tombol VPN</string>
     <string name="wizard_done_title">Semua siap</string>
-    <string name="wizard_tips">Tips:\n• Tahan OK pada aplikasi apa pun untuk opsi — pindahkan, sembunyikan, info aplikasi, paksa berhenti, copot pemasangan\n• Tekan Atas dari baris teratas untuk mengakses VPN, jaringan, jam, dan pengaturan\n• Ikon roda gigi membuka pengaturan launcher: wallpaper, bagian, tampilan, dan lainnya</string>
+    <string name="wizard_tips">Tips:\n• Tahan OK pada aplikasi apa pun untuk opsi\n• Tekan Atas dari baris teratas untuk mengakses VPN, jaringan, jam, dan pengaturan</string>
     <string name="wizard_rerun_note">Anda dapat menjalankan wizard ini lagi kapan saja dari Pengaturan &gt; Tentang.</string>
     <string name="wizard_start">Mulai menggunakan Daemon TV</string>
     <string name="wizard_no_chooser">Perangkat ini tidak memiliki pemilih layar utama — gunakan metode ADB yang ditunjukkan di atas</string>
@@ -165,8 +126,4 @@
     <string name="item_language_sub">Bahasa antarmuka</string>
     <string name="lang_system">Default sistem</string>
     <string name="cat_all_apps">Semua aplikasi</string>
-    <string name="all_apps_sub">Setiap aplikasi terpasang, terisi otomatis</string>
-    <string name="cd_move_up">Naikkan</string>
-    <string name="cd_move_down">Turunkan</string>
-    <string name="cd_delete_section">Hapus bagian</string>
 </resources>
