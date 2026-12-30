@@ -47,6 +47,12 @@ object AppIcons {
         icon("Delete", "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z")
     }
     val Add by lazy { icon("Add", "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z") }
+    val More by lazy { icon("More", "M5 10a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM12 10a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM19 10a2 2 0 1 0 0 4a2 2 0 1 0 0-4z") }
+    val Star by lazy { icon("Star", "M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.3L5.8 21 7 14.2 2 9.3l6.9-1z") }
+    val StarOff by lazy { icon("StarOff", "M3.4 2L22 20.6 20.6 22l-3.3-3.3.9 2.3-6.2-3.3L5.8 21 7 14.2 2 9.3l6.1-.9L2 3.4zM12 2l3.1 6.3 6.9 1-5 4.9-6.7-6.7z") }
+    val Hdmi by lazy { icon("Hdmi", "M2 5h20v8l-4 5H6l-4-5zm2 2v5.3L7 16h10l3-3.7V7zm2 3h2v3H6zm4 0h1v3h-1zm3 0h1v3h-1zm3 0h2v3h-2z") }
+    val Av by lazy { icon("Av", "M4 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8zm0 2a2 2 0 1 1 0 4a2 2 0 1 1 0-4zM12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8zm0 2a2 2 0 1 1 0 4a2 2 0 1 1 0-4zM20 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8zm0 2a2 2 0 1 1 0 4a2 2 0 1 1 0-4z") }
+    val Tv by lazy { icon("Tv", "M7 1l5 5 5-5 1.4 1.4L14.8 6H22a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h7.2L5.6 2.4zM2 8v12h20V8z") }
     val Up by lazy {
         icon("Up", "M4 12l1.41 1.41L11 7.83V20h2V7.83l5.59 5.58L20 12l-8-8-8 8z")
     }

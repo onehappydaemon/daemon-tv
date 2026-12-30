@@ -188,4 +188,43 @@
     <string name="cd_move_up">Move up</string>
     <string name="cd_move_down">Move down</string>
     <string name="cd_delete_section">Delete section</string>
+
+    <!-- Launcher dashboard -->
+    <string name="dashboard_layout_description" tools:ignore="MissingTranslation">Home with favorites, apps and signal sources</string>
+    <string name="dashboard_home" tools:ignore="MissingTranslation">Home</string>
+    <string name="dashboard_inputs" tools:ignore="MissingTranslation">Inputs</string>
+    <string name="dashboard_favorites" tools:ignore="MissingTranslation">Favorites</string>
+    <string name="dashboard_add_favorites" tools:ignore="MissingTranslation">Add to favorites</string>
+    <string name="dashboard_remove_favorite" tools:ignore="MissingTranslation">Remove from favorites</string>
+    <string name="dashboard_signal_sources" tools:ignore="MissingTranslation">Signal sources</string>
+    <string name="dashboard_moving" tools:ignore="MissingTranslation">Moving</string>
+    <string name="dashboard_no_apps" tools:ignore="MissingTranslation">No apps available</string>
+    <string name="dashboard_no_inputs" tools:ignore="MissingTranslation">No TV inputs available</string>
+    <string name="dashboard_input_unavailable" tools:ignore="MissingTranslation">This input could not be opened</string>
+    <string name="dashboard_input_connected" tools:ignore="MissingTranslation">Connected</string>
+    <string name="dashboard_input_standby" tools:ignore="MissingTranslation">Standby</string>
+    <string name="dashboard_input_disconnected" tools:ignore="MissingTranslation">Not connected</string>
+    <string name="dashboard_input_tuner" tools:ignore="MissingTranslation">Antenna</string>
+    <string name="dashboard_tv" tools:ignore="MissingTranslation">TV</string>
+    <string name="dashboard_add_apps" tools:ignore="MissingTranslation">Add apps</string>
+    <string name="dashboard_add_count" tools:ignore="MissingTranslation">Add (%1$d)</string>
+    <string name="dashboard_force_stop" tools:ignore="MissingTranslation">Force stop</string>
+    <string name="dashboard_force_stop_hint" tools:ignore="MissingTranslation">Select Force stop on the app info screen</string>
+    <string name="dashboard_app_settings" tools:ignore="MissingTranslation">App settings</string>
+    <string name="dashboard_network" tools:ignore="MissingTranslation">Network settings</string>
+    <string name="dashboard_empty_favorites" tools:ignore="MissingTranslation">Favorites are empty</string>
+    <string name="dashboard_empty_favorites_hint" tools:ignore="MissingTranslation">Add your favorite apps for quick access.</string>
+    <string name="dashboard_add_apps_hint" tools:ignore="MissingTranslation">Choose the apps to pin to Home.</string>
+    <string name="dashboard_no_more_favorites" tools:ignore="MissingTranslation">All available apps are already in favorites.</string>
+    <string name="dashboard_favorite_position" tools:ignore="MissingTranslation">Position in favorites</string>
+    <string name="dashboard_position_of" tools:ignore="MissingTranslation">%1$d of %2$d</string>
+    <string name="dashboard_choose" tools:ignore="MissingTranslation">Select</string>
+    <string name="dashboard_confirm" tools:ignore="MissingTranslation">Confirm</string>
+    <string name="dashboard_mark" tools:ignore="MissingTranslation">Mark</string>
+    <string name="dashboard_save" tools:ignore="MissingTranslation">Save</string>
+    <string name="dashboard_hold_for_menu" tools:ignore="MissingTranslation">Hold for menu</string>
+    <string name="dashboard_switch_input" tools:ignore="MissingTranslation">Switch input</string>
+    <string name="dashboard_tabs" tools:ignore="MissingTranslation">Tabs</string>
+    <string name="dashboard_add" tools:ignore="MissingTranslation">Add</string>
+    <string name="dashboard_actions" tools:ignore="MissingTranslation">Actions</string>
 </resources>

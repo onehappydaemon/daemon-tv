@@ -79,10 +79,12 @@ import com.onehappydaemon.tv.Actions
 import com.onehappydaemon.tv.data.AppEntry
 import com.onehappydaemon.tv.data.AppRepository
 import com.onehappydaemon.tv.data.ConfigStore
+import com.onehappydaemon.tv.data.LAYOUT_DASHBOARD
 import com.onehappydaemon.tv.data.LAYOUT_DOCK
 import com.onehappydaemon.tv.data.LAYOUT_GRID
 import com.onehappydaemon.tv.data.LauncherConfig
 import com.onehappydaemon.tv.data.NetStatus
+import com.onehappydaemon.tv.data.WALLPAPER_DASHBOARD
 import com.onehappydaemon.tv.data.networkStatusFlow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -339,10 +341,133 @@ fun LauncherApp(rescanTick: Int) {
         }
     }
 
+    var wallpaperVersion by remember { mutableIntStateOf(0) }
+
+    // ----- wallpaper: decoded off the main thread, downsampled, cached.
+    // A ~100px copy is decoded alongside: upscaled by the GPU it looks
+    // blurred, and crossfading it in costs one texture blend per frame
+    // instead of a full-screen RenderEffect blur (heavy on TV GPUs). -----
+    val wallpaperPair by produceState<Pair<ImageBitmap?, ImageBitmap?>>(
+        initialValue = null to null, config.useCustomWallpaper, wallpaperVersion
+    ) {
+        value = if (!config.useCustomWallpaper) null to null
+        else withContext(Dispatchers.IO) {
+            val f = File(context.filesDir, "wallpaper.jpg")
+            if (!f.exists()) null to null
+            else runCatching {
+                // 1280px is indistinguishable as a scrimmed background but the
+                // texture is ~2.3× smaller than 1920 — TV GPUs choke on the
+                // first upload of full-res textures. prepareToDraw() moves the
+                // upload off the first visible frame.
+                val sharp = decodeDownsampled(f, maxWidth = 1280)
+                    ?.also { it.prepareToDraw() }?.asImageBitmap()
+                val blurred = decodeDownsampled(f, maxWidth = 96)
+                    ?.also { it.prepareToDraw() }?.asImageBitmap()
+                sharp to blurred
+            }.getOrDefault(null to null)
+        }
+    }
+    val (wallpaperSharp, wallpaperBlurred) = wallpaperPair
+    val presetBrush = remember(config.wallpaper) {
+        WALLPAPERS[config.wallpaper.coerceIn(0, WALLPAPERS.size - 1)].brush()
+    }
+
+    // ----- Built-in aerial videos: the manifests ship with the launcher, so
+    // there's no external dependency — pick one, rotate every 10 minutes. -----
+    val aerialWallpaper by produceState<String?>(
+        initialValue = null,
+        config.useBuiltinAerials, config.builtinSource, wallpaperVersion,
+    ) {
+        if (!config.useBuiltinAerials) {
+            value = null
+            return@produceState
+        }
+        // NOTE: value is intentionally NOT reset here — when the collection
+        // changes, the previous video keeps playing until the new one is
+        // picked, instead of flashing back to the preset background.
+        val aerials = withContext(Dispatchers.IO) {
+            com.onehappydaemon.tv.data.BuiltinAerials.load(context, config.builtinSource)
+        }
+        if (aerials.isEmpty()) return@produceState
+        // Pick one, different from the current so the uri always changes (which
+        // drives the fade out→in). The next is chosen when this clip ENDS
+        // (onEnded bumps wallpaperVersion, re-running this) — a continuous
+        // shuffle. A 10-min safety timer also advances very long clips.
+        val current = value
+        var next = aerials.random()
+        if (aerials.size > 1) while (next == current) next = aerials.random()
+        value = next
+        delay(10 * 60_000L)
+        wallpaperVersion++
+    }
+
+    // Aerials stream from a CDN. Right after the TV powers on, the network/DNS
+    // isn't up yet, so the first clip fails to load — show the gradient instead
+    // of a black screen, and retry: quickly once the network reconnects,
+    // otherwise backing off, until a clip streams.
+    var aerialError by remember { mutableStateOf(false) }
+    LaunchedEffect(aerialError, net.connected) {
+        if (!aerialError) return@LaunchedEffect
+        delay(if (net.connected) 2500L else 6000L)
+        aerialError = false
+        wallpaperVersion++
+    }
+
+    val accent = ACCENTS[config.accent.coerceIn(0, ACCENTS.size - 1)]
+    val videoSpeed = VIDEO_SPEEDS[config.videoSpeed.coerceIn(VIDEO_SPEEDS.indices)]
+    val aerial = aerialWallpaper?.takeIf { net.connected && !aerialError }
+    val localVideo = config.videoUri.takeIf { config.useVideoWallpaper && it.isNotEmpty() }
+    val wallpaperContent: @Composable () -> Unit = {
+        LauncherWallpaper(
+            aerial = aerial,
+            localVideo = localVideo,
+            photo = wallpaperSharp,
+            preset = presetBrush,
+            speed = videoSpeed,
+            onAerialEnded = { wallpaperVersion++ },
+            onAerialError = { aerialError = true },
+        )
+    }
+
+    var showSettings by remember { mutableStateOf(false) }
+    if (showSettings) {
+        DaemonTvTheme(accent) {
+            SettingsSheet(
+                config = config,
+                apps = apps,
+                store = store,
+                onDismiss = { showSettings = false },
+                onWallpaperChanged = { wallpaperVersion++ },
+                onRerunWizard = {
+                    showSettings = false
+                    scope.launch { store.update { it.copy(setupDone = false) } }
+                },
+            )
+        }
+    }
+
+    if (config.layout == LAYOUT_DASHBOARD) {
+        val customBackdrop = aerial != null || localVideo != null || wallpaperSharp != null ||
+            config.wallpaper != WALLPAPER_DASHBOARD
+        ScaledUi(uiScale) {
+            DaemonTvTheme(accent) {
+                Dashboard(
+                    config = config,
+                    apps = apps,
+                    store = store,
+                    net = net,
+                    time = time,
+                    date = date,
+                    wallpaper = wallpaperContent.takeIf { customBackdrop },
+                    onSettings = { showSettings = true },
+                )
+            }
+        }
+        return
+    }
+
     var menuFor by remember { mutableStateOf<AppEntry?>(null) }
     var movePkg by remember { mutableStateOf<String?>(null) }
-    var showSettings by remember { mutableStateOf(false) }
-    var wallpaperVersion by remember { mutableIntStateOf(0) }
 
     // Drop empty sections: an empty row is dead space AND a focus trap that
     // stops D-pad navigation from reaching the section below it.
@@ -355,7 +480,6 @@ fun LauncherApp(rescanTick: Int) {
     val dockApps = remember(categorized) {
         categorized.flatMap { it.second }.distinctBy { it.pkg }
     }
-    val accent = ACCENTS[config.accent.coerceIn(0, ACCENTS.size - 1)]
 
     // ----- display dimensions: size + spacing drive everything, columns
     // are always derived from available width (never a fixed count) -----
@@ -502,76 +626,6 @@ fun LauncherApp(rescanTick: Int) {
         if (movePkg != null) runCatching { moveFocus.requestFocus() }
     }
 
-    // ----- wallpaper: decoded off the main thread, downsampled, cached.
-    // A ~100px copy is decoded alongside: upscaled by the GPU it looks
-    // blurred, and crossfading it in costs one texture blend per frame
-    // instead of a full-screen RenderEffect blur (heavy on TV GPUs). -----
-    val wallpaperPair by produceState<Pair<ImageBitmap?, ImageBitmap?>>(
-        initialValue = null to null, config.useCustomWallpaper, wallpaperVersion
-    ) {
-        value = if (!config.useCustomWallpaper) null to null
-        else withContext(Dispatchers.IO) {
-            val f = File(context.filesDir, "wallpaper.jpg")
-            if (!f.exists()) null to null
-            else runCatching {
-                // 1280px is indistinguishable as a scrimmed background but the
-                // texture is ~2.3× smaller than 1920 — TV GPUs choke on the
-                // first upload of full-res textures. prepareToDraw() moves the
-                // upload off the first visible frame.
-                val sharp = decodeDownsampled(f, maxWidth = 1280)
-                    ?.also { it.prepareToDraw() }?.asImageBitmap()
-                val blurred = decodeDownsampled(f, maxWidth = 96)
-                    ?.also { it.prepareToDraw() }?.asImageBitmap()
-                sharp to blurred
-            }.getOrDefault(null to null)
-        }
-    }
-    val (wallpaperSharp, wallpaperBlurred) = wallpaperPair
-    val presetBrush = remember(config.wallpaper) {
-        WALLPAPERS[config.wallpaper.coerceIn(0, WALLPAPERS.size - 1)].brush()
-    }
-
-    // ----- Built-in aerial videos: the manifests ship with the launcher, so
-    // there's no external dependency — pick one, rotate every 10 minutes. -----
-    val aerialWallpaper by produceState<String?>(
-        initialValue = null,
-        config.useBuiltinAerials, config.builtinSource, wallpaperVersion,
-    ) {
-        if (!config.useBuiltinAerials) {
-            value = null
-            return@produceState
-        }
-        // NOTE: value is intentionally NOT reset here — when the collection
-        // changes, the previous video keeps playing until the new one is
-        // picked, instead of flashing back to the preset background.
-        val aerials = withContext(Dispatchers.IO) {
-            com.onehappydaemon.tv.data.BuiltinAerials.load(context, config.builtinSource)
-        }
-        if (aerials.isEmpty()) return@produceState
-        // Pick one, different from the current so the uri always changes (which
-        // drives the fade out→in). The next is chosen when this clip ENDS
-        // (onEnded bumps wallpaperVersion, re-running this) — a continuous
-        // shuffle. A 10-min safety timer also advances very long clips.
-        val current = value
-        var next = aerials.random()
-        if (aerials.size > 1) while (next == current) next = aerials.random()
-        value = next
-        delay(10 * 60_000L)
-        wallpaperVersion++
-    }
-
-    // Aerials stream from a CDN. Right after the TV powers on, the network/DNS
-    // isn't up yet, so the first clip fails to load — show the gradient instead
-    // of a black screen, and retry: quickly once the network reconnects,
-    // otherwise backing off, until a clip streams.
-    var aerialError by remember { mutableStateOf(false) }
-    LaunchedEffect(aerialError, net.connected) {
-        if (!aerialError) return@LaunchedEffect
-        delay(if (net.connected) 2500L else 6000L)
-        aerialError = false
-        wallpaperVersion++
-    }
-
     val corner: Dp = CORNER_RADII[config.cornerRadius.coerceIn(0, CORNER_RADII.size - 1)]
     Box(Modifier.fillMaxSize()) {
     ScaledUi(uiScale) {
@@ -609,34 +663,7 @@ fun LauncherApp(rescanTick: Int) {
                     }
                 }
         ) {
-            // Wallpaper + readability scrim.
-            // Priority: built-in aerials > local video > photo > preset.
-            val videoSpeed = VIDEO_SPEEDS[config.videoSpeed.coerceIn(0, VIDEO_SPEEDS.size - 1)]
-            val aerial = aerialWallpaper
-            if (aerial != null && net.connected && !aerialError) {
-                VideoWallpaper(
-                    uri = aerial,
-                    speed = videoSpeed,
-                    loop = false, // play once, then shuffle to the next aerial
-                    coverBrush = presetBrush,
-                    // Stream failed — a dead clip, or (at power-on) the network
-                    // isn't ready yet. Fall back to the gradient and retry via
-                    // aerialError, instead of sitting on the gradient cover.
-                    onEnded = { wallpaperVersion++ },
-                    onError = { aerialError = true },
-                )
-            } else if (config.useVideoWallpaper && config.videoUri.isNotEmpty()) {
-                VideoWallpaper(uri = config.videoUri, speed = videoSpeed, loop = true, coverBrush = presetBrush)
-            } else if (wallpaperSharp != null) {
-                Image(
-                    bitmap = wallpaperSharp,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            } else {
-                Box(Modifier.fillMaxSize().background(presetBrush))
-            }
+            wallpaperContent()
             // Dock-expanded overlay: cheap pseudo-blur (tiny bitmap upscaled)
             // + dim, crossfaded. Works identically on every Android version.
             val overlayAlpha by animateFloatAsState(
@@ -660,13 +687,7 @@ fun LauncherApp(rescanTick: Int) {
                         .background(Color.Black.copy(alpha = 0.45f))
                 )
             }
-            when (config.scrimMode) {
-                4 -> {} // off
-                3 -> Box(Modifier.fillMaxSize().background(ScrimFull))
-                2 -> Box(Modifier.fillMaxSize().background(ScrimBottom))
-                1 -> Box(Modifier.fillMaxSize().background(ScrimTop))
-                else -> Box(Modifier.fillMaxSize().background(ScrimTopBottom))
-            }
+            WallpaperScrim(config.scrimMode)
 
             // Launch entrance: after the boot logo, wait a beat, then the glass
             // panels slide in (status bar from the top, dock from the bottom) and
@@ -877,22 +898,6 @@ fun LauncherApp(rescanTick: Int) {
                     onUninstall = { menuFor = null; Actions.uninstall(context, app.pkg) },
                 )
             }
-
-            if (showSettings) {
-                SettingsSheet(
-                    config = config,
-                    apps = apps,
-                    store = store,
-                    onDismiss = { showSettings = false },
-                    onWallpaperChanged = { wallpaperVersion++ },
-                    // Runs on LauncherApp's scope, which survives the dialog
-                    // teardown — otherwise the setupDone write gets cancelled.
-                    onRerunWizard = {
-                        showSettings = false
-                        scope.launch { store.update { it.copy(setupDone = false) } }
-                    },
-                )
-            }
         }
     }
     }
@@ -909,6 +914,43 @@ fun LauncherApp(rescanTick: Int) {
         exit = androidx.compose.animation.fadeOut(tween(500)),
         modifier = Modifier.fillMaxSize(),
     ) { LoadingScreen() }
+    }
+}
+
+@Composable
+internal fun WallpaperScrim(mode: Int) {
+    val scrim = when (mode) {
+        4 -> return
+        3 -> ScrimFull
+        2 -> ScrimBottom
+        1 -> ScrimTop
+        else -> ScrimTopBottom
+    }
+    Box(Modifier.fillMaxSize().background(scrim))
+}
+
+@Composable
+private fun LauncherWallpaper(
+    aerial: String?,
+    localVideo: String?,
+    photo: ImageBitmap?,
+    preset: Brush,
+    speed: Float,
+    onAerialEnded: () -> Unit,
+    onAerialError: () -> Unit,
+) {
+    when {
+        aerial != null -> VideoWallpaper(
+            uri = aerial,
+            speed = speed,
+            loop = false,
+            coverBrush = preset,
+            onEnded = onAerialEnded,
+            onError = onAerialError,
+        )
+        localVideo != null -> VideoWallpaper(uri = localVideo, speed = speed, coverBrush = preset)
+        photo != null -> Image(photo, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        else -> Box(Modifier.fillMaxSize().background(preset))
     }
 }
 

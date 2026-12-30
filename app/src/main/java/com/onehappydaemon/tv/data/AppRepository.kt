@@ -37,6 +37,8 @@ data class AppEntry(
     val stamp: Long,
     /** firstInstallTime — tiebreak so a newly installed app sorts last in its section. */
     val firstInstall: Long,
+    val description: String,
+    val highlight: Color,
 )
 
 object AppRepository {
@@ -142,12 +144,9 @@ object AppRepository {
                             bannerDrawable.toBitmap(bannerW, bannerH, Bitmap.Config.ARGB_8888)
                         }.getOrNull()
                     }
-                val icon = if (banner == null) {
-                    // 128px: sharp on the fallback tile even on 4K panels.
-                    cachedBitmap(cacheDir, iconName, Bitmap.Config.ARGB_8888) {
-                        runCatching { ri.loadIcon(pm)?.toBitmap(128, 128) }.getOrNull()
-                    }
-                } else null
+                val icon = cachedBitmap(cacheDir, iconName, Bitmap.Config.ARGB_8888) {
+                    runCatching { ri.loadIcon(pm)?.toBitmap(128, 128) }.getOrNull()
+                }
                 if (banner != null) validCacheNames.add(bannerName)
                 if (icon != null) validCacheNames.add(iconName)
                 // Upload textures ahead of first draw so the GPU never stalls
@@ -155,15 +154,19 @@ object AppRepository {
                 banner?.prepareToDraw()
                 icon?.prepareToDraw()
 
+                val tile = tileColor(pkg)
                 AppEntry(
                     pkg = pkg,
                     label = runCatching { ri.loadLabel(pm)?.toString() }.getOrNull() ?: pkg,
                     banner = banner?.asImageBitmap(),
                     icon = icon?.asImageBitmap(),
                     autoCategory = autoCategory(ai.applicationInfo),
-                    tile = tileColor(pkg),
+                    tile = tile,
                     stamp = stamp,
                     firstInstall = firstInstall,
+                    description = runCatching { ai.applicationInfo.loadDescription(pm)?.toString() }
+                        .getOrNull().orEmpty(),
+                    highlight = runCatching { (icon ?: banner)?.highlightColor() }.getOrNull() ?: tile,
                 )
             }
         }.awaitAll()
@@ -179,6 +182,26 @@ object AppRepository {
         if (result == memoryCache) return@coroutineScope memoryCache!!
         memoryCache = result
         result
+    }
+
+    /** Samples the packaged artwork once, off the Compose rendering thread. */
+    private fun Bitmap.highlightColor(): Color? {
+        var bestColor: Color? = null
+        var bestWeight = 0f
+        val hsv = FloatArray(3)
+        for (y in 1..9) {
+            for (x in 1..9) {
+                val pixel = getPixel(x * width / 10, y * height / 10)
+                if (android.graphics.Color.alpha(pixel) < 192) continue
+                android.graphics.Color.colorToHSV(pixel, hsv)
+                val weight = hsv[1] * hsv[1] * hsv[2]
+                if (weight > bestWeight) {
+                    bestWeight = weight
+                    bestColor = Color(pixel).copy(alpha = 1f)
+                }
+            }
+        }
+        return bestColor
     }
 
     /**

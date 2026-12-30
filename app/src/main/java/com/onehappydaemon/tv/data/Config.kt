@@ -32,9 +32,10 @@ data class LauncherConfig(
     /** category id -> explicit package order */
     val order: Map<String, List<String>> = emptyMap(),
     val hidden: Set<String> = emptySet(),
+    val favorites: List<String> = emptyList(),
     /** packages seen on the last scan — new installs are auto-added to the first section */
     val knownApps: Set<String> = emptySet(),
-    val wallpaper: Int = 1, // Aurora
+    val wallpaper: Int = WALLPAPER_DASHBOARD,
     val useCustomWallpaper: Boolean = false,
     /** video wallpaper: persisted content-URI of a local video, looped muted */
     val videoUri: String = "",
@@ -73,12 +74,14 @@ data class LauncherConfig(
     val uiScale: Int = 0, // Auto
     /** language code (e.g. "fr", "de"); empty = system default */
     val language: String = "",
-    /** 0 = carousel (fixed selection), 1 = grid, 2 = dock */
-    val layout: Int = 2, // Dock
+    /** 0 = carousel, 1 = grid, 2 = dock, 3 = Daemon TV dashboard */
+    val layout: Int = LAYOUT_DASHBOARD,
 )
 
 const val LAYOUT_GRID = 1
 const val LAYOUT_DOCK = 2
+const val LAYOUT_DASHBOARD = 3
+const val WALLPAPER_DASHBOARD = 5
 
 /** Status bar date formats (SimpleDateFormat patterns); index 0 = off. */
 val DATE_FORMATS = listOf("", "EEE d", "EEE d MMM", "d MMM yyyy", "dd/MM", "MM/dd", "yyyy-MM-dd")

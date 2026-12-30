@@ -75,6 +75,7 @@ import com.onehappydaemon.tv.data.CategoryCfg
 import com.onehappydaemon.tv.data.ConfigStore
 import com.onehappydaemon.tv.data.DATE_FORMATS
 import com.onehappydaemon.tv.data.LAYOUT_DOCK
+import com.onehappydaemon.tv.data.LAYOUT_DASHBOARD
 import com.onehappydaemon.tv.data.LAYOUT_GRID
 import com.onehappydaemon.tv.data.LauncherConfig
 import kotlinx.coroutines.Dispatchers
@@ -180,7 +181,10 @@ fun SettingsSheet(
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
             Surface(
                 shape = RoundedCornerShape(topStart = 16.dp, bottomStart = 16.dp),
-                colors = SurfaceDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
+                colors = SurfaceDefaults.colors(
+                    containerColor = if (config.layout == LAYOUT_DASHBOARD) DashboardPanel
+                    else MaterialTheme.colorScheme.surface,
+                ),
                 modifier = Modifier
                     .width(440.dp)
                     .fillMaxHeight(),
@@ -474,21 +478,28 @@ private fun DisplayScreen(
         )
         SectionLabel(stringResource(R.string.section_layout))
         val f = initialFocus()
+        val layouts = listOf(
+            stringResource(R.string.mode_carousel),
+            stringResource(R.string.mode_grid),
+            stringResource(R.string.mode_dock),
+            stringResource(R.string.app_name),
+        )
         SelectorRow(
             modifier = Modifier.focusRequester(f),
             label = stringResource(R.string.view_mode),
-            value = listOf(stringResource(R.string.mode_carousel), stringResource(R.string.mode_grid), stringResource(R.string.mode_dock))[config.layout.coerceIn(0, 2)],
+            value = layouts[config.layout.coerceIn(layouts.indices)],
             description = when (config.layout) {
+                LAYOUT_DASHBOARD -> stringResource(R.string.dashboard_layout_description)
                 LAYOUT_GRID -> stringResource(R.string.mode_grid_desc)
                 LAYOUT_DOCK -> stringResource(R.string.mode_dock_desc)
                 else -> stringResource(R.string.mode_carousel_desc)
             },
-            steps = 3,
-            current = config.layout.coerceIn(0, 2),
+            steps = layouts.size,
+            current = config.layout.coerceIn(layouts.indices),
             onSelect = { v -> update { it.copy(layout = v) } },
         )
         // Section names are only drawn in carousel/grid — hide the toggle in dock.
-        if (config.layout != LAYOUT_DOCK) {
+        if (config.layout != LAYOUT_DOCK && config.layout != LAYOUT_DASHBOARD) {
             SectionLabel(stringResource(R.string.section_elements))
             SettingsItem(
                 selected = false,
@@ -510,6 +521,7 @@ private fun DisplayScreen(
                 onSelect = { v -> update { it.copy(uiScale = v) } },
             )
         }
+        if (config.layout == LAYOUT_DASHBOARD) return@Column
         SelectorRow(
             label = stringResource(R.string.roundness),
             value = listOf(stringResource(R.string.size_xs), stringResource(R.string.size_s), stringResource(R.string.size_n), stringResource(R.string.size_l), stringResource(R.string.size_xl))[config.cornerRadius.coerceIn(0, 4)],
@@ -1278,6 +1290,7 @@ private fun WallpaperScreen(
                 stringResource(R.string.wp_sunset),
                 stringResource(R.string.wp_deep),
                 stringResource(R.string.wp_charcoal),
+                stringResource(R.string.app_name),
             )
             SelectorRow(
                 label = stringResource(R.string.preset_label),

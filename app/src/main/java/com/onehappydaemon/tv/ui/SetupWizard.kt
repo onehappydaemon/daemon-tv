@@ -93,11 +93,10 @@ fun SetupWizard(onDone: () -> Unit, onVpnChosen: (String?) -> Unit) {
     }
 
     Box(
-        Modifier
-            .fillMaxSize()
-            .background(WALLPAPERS[0].brush()),
+        Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,
     ) {
+        DashboardBackdrop(highlight = null, modifier = Modifier.fillMaxSize())
         Column(
             Modifier
                 .width(680.dp)

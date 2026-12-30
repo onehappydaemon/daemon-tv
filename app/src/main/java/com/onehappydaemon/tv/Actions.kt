@@ -3,6 +3,7 @@ package com.onehappydaemon.tv
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
 
@@ -31,6 +32,16 @@ object Actions {
                 )
             )
         }
+    }
+
+    fun openAppSettings(context: Context, pkg: String) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            val opened = runCatching {
+                context.startActivity(Intent(Intent.ACTION_APPLICATION_PREFERENCES).setPackage(pkg))
+            }.isSuccess
+            if (opened) return
+        }
+        openAppInfo(context, pkg)
     }
 
     fun uninstall(context: Context, pkg: String) {

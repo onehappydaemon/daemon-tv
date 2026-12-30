@@ -172,4 +172,43 @@
     <string name="cd_move_up">Вверх</string>
     <string name="cd_move_down">Вниз</string>
     <string name="cd_delete_section">Удалить раздел</string>
+
+    <!-- Launcher dashboard -->
+    <string name="dashboard_layout_description">Главная с избранным, приложениями и источниками сигнала</string>
+    <string name="dashboard_home">Главная</string>
+    <string name="dashboard_inputs">Входы</string>
+    <string name="dashboard_favorites">Избранное</string>
+    <string name="dashboard_add_favorites">Добавить в избранное</string>
+    <string name="dashboard_remove_favorite">Убрать из избранного</string>
+    <string name="dashboard_signal_sources">Источники сигнала</string>
+    <string name="dashboard_moving">Перемещение</string>
+    <string name="dashboard_no_apps">Нет доступных приложений</string>
+    <string name="dashboard_no_inputs">Нет доступных входов</string>
+    <string name="dashboard_input_unavailable">Не удалось открыть этот вход</string>
+    <string name="dashboard_input_connected">Подключено</string>
+    <string name="dashboard_input_standby">Ожидание</string>
+    <string name="dashboard_input_disconnected">Не подключено</string>
+    <string name="dashboard_input_tuner">Антенна</string>
+    <string name="dashboard_tv">ТВ</string>
+    <string name="dashboard_add_apps">Добавить приложения</string>
+    <string name="dashboard_add_count">Добавить (%1$d)</string>
+    <string name="dashboard_force_stop">Принудительно остановить</string>
+    <string name="dashboard_force_stop_hint">Нажмите «Остановить» на экране сведений о приложении</string>
+    <string name="dashboard_app_settings">Настройки приложения</string>
+    <string name="dashboard_network">Настройки сети</string>
+    <string name="dashboard_empty_favorites">Избранное пусто</string>
+    <string name="dashboard_empty_favorites_hint">Добавьте любимые приложения для быстрого доступа.</string>
+    <string name="dashboard_add_apps_hint">Выберите приложения, которые хотите закрепить на главной.</string>
+    <string name="dashboard_no_more_favorites">Все доступные приложения уже в избранном.</string>
+    <string name="dashboard_favorite_position">Позиция в избранном</string>
+    <string name="dashboard_position_of">%1$d из %2$d</string>
+    <string name="dashboard_choose">Выбрать</string>
+    <string name="dashboard_confirm">Подтвердить</string>
+    <string name="dashboard_mark">Отметить</string>
+    <string name="dashboard_save">Сохранить</string>
+    <string name="dashboard_hold_for_menu">Удержать: меню</string>
+    <string name="dashboard_switch_input">Переключить</string>
+    <string name="dashboard_tabs">Вкладки</string>
+    <string name="dashboard_add">Добавить</string>
+    <string name="dashboard_actions">Действия</string>
 </resources>

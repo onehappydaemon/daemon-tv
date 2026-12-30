@@ -23,6 +23,7 @@ val WALLPAPERS = listOf(
     WallpaperPreset("Sunset", listOf(Color(0xFF41295A), Color(0xFF8F4A3E), Color(0xFFD76D77))),
     WallpaperPreset("Deep", listOf(Color(0xFF000428), Color(0xFF004683))),
     WallpaperPreset("Charcoal", listOf(Color(0xFF16161A), Color(0xFF232526), Color(0xFF2F3437))),
+    WallpaperPreset("Daemon TV", listOf(Color(0xFF100B2B), Color(0xFF28215A), Color(0xFF063B79))),
 )
 
 fun WallpaperPreset.brush(): Brush = Brush.linearGradient(colors)
