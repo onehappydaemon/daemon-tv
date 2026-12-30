@@ -44,6 +44,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,6 +52,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
@@ -78,6 +80,7 @@ import androidx.tv.material3.Text
 import com.onehappydaemon.tv.Actions
 import com.onehappydaemon.tv.data.AppEntry
 import com.onehappydaemon.tv.data.AppRepository
+import com.onehappydaemon.tv.data.BuiltinAerials
 import com.onehappydaemon.tv.data.ConfigStore
 import com.onehappydaemon.tv.data.LAYOUT_DASHBOARD
 import com.onehappydaemon.tv.data.LAYOUT_DOCK
@@ -229,6 +232,7 @@ fun LauncherApp(rescanTick: Int) {
         config.uiScale,
         androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp,
     )
+    var showSettings by remember { mutableStateOf(false) }
 
     // Mirror the chosen language to SharedPreferences (which attachBaseContext
     // reads synchronously) and recreate the activity when it changes, so the new
@@ -243,8 +247,8 @@ fun LauncherApp(rescanTick: Int) {
     // The SurfaceView video wallpaper needs a transparent window to show through;
     // every other mode draws an opaque wallpaper, so keep the window opaque then
     // (a transparent window would let whatever is behind the home leak through).
-    val videoWallpaper = config.useBuiltinAerials ||
-        (config.useVideoWallpaper && config.videoUri.isNotEmpty())
+    val videoWallpaper = !showSettings && (config.useBuiltinAerials ||
+        (config.useVideoWallpaper && config.videoUri.isNotEmpty()))
     LaunchedEffect(activity, videoWallpaper) {
         activity?.window?.setBackgroundDrawable(
             if (videoWallpaper) null
@@ -372,51 +376,36 @@ fun LauncherApp(rescanTick: Int) {
         WALLPAPERS[config.wallpaper.coerceIn(0, WALLPAPERS.size - 1)].brush()
     }
 
-    // ----- Built-in aerial videos: the manifests ship with the launcher, so
-    // there's no external dependency — pick one, rotate every 10 minutes. -----
-    val aerialWallpaper by produceState<String?>(
-        initialValue = null,
-        config.useBuiltinAerials, config.builtinSource, wallpaperVersion,
-    ) {
-        if (!config.useBuiltinAerials) {
-            value = null
-            return@produceState
+    // Load each collection once. Changing the source immediately drops its old URLs.
+    var aerials by remember(config.useBuiltinAerials, config.builtinSource) {
+        mutableStateOf(emptyList<String>())
+    }
+    LaunchedEffect(config.useBuiltinAerials, config.builtinSource) {
+        if (config.useBuiltinAerials) {
+            aerials = withContext(Dispatchers.IO) {
+                BuiltinAerials.load(context, config.builtinSource).distinct().shuffled()
+            }
         }
-        // NOTE: value is intentionally NOT reset here — when the collection
-        // changes, the previous video keeps playing until the new one is
-        // picked, instead of flashing back to the preset background.
-        val aerials = withContext(Dispatchers.IO) {
-            com.onehappydaemon.tv.data.BuiltinAerials.load(context, config.builtinSource)
-        }
-        if (aerials.isEmpty()) return@produceState
-        // Pick one, different from the current so the uri always changes (which
-        // drives the fade out→in). The next is chosen when this clip ENDS
-        // (onEnded bumps wallpaperVersion, re-running this) — a continuous
-        // shuffle. A 10-min safety timer also advances very long clips.
-        val current = value
-        var next = aerials.random()
-        if (aerials.size > 1) while (next == current) next = aerials.random()
-        value = next
-        delay(10 * 60_000L)
-        wallpaperVersion++
     }
 
-    // Aerials stream from a CDN. Right after the TV powers on, the network/DNS
-    // isn't up yet, so the first clip fails to load — show the gradient instead
-    // of a black screen, and retry: quickly once the network reconnects,
-    // otherwise backing off, until a clip streams.
-    var aerialError by remember { mutableStateOf(false) }
-    LaunchedEffect(aerialError, net.connected) {
-        if (!aerialError) return@LaunchedEffect
-        delay(if (net.connected) 2500L else 6000L)
-        aerialError = false
-        wallpaperVersion++
+    var aerialIndex by remember(aerials) { mutableIntStateOf(0) }
+    val aerialUrl = if (aerials.isEmpty()) null else aerials[aerialIndex % aerials.size]
+    var aerialFailed by remember(aerials, aerialIndex, net.connected) { mutableStateOf(false) }
+    var consecutiveFailures by remember(aerials, net.connected) { mutableIntStateOf(0) }
+    LaunchedEffect(aerialUrl, aerialIndex, aerialFailed, showSettings, net.connected) {
+        if (aerialUrl == null || showSettings || !net.connected) return@LaunchedEffect
+        // Leave the preset visible between attempts. Repeated codec failures
+        // back off so the launcher stays responsive even on a weak device.
+        val waitMs = if (aerialFailed) 10_000L * consecutiveFailures.coerceIn(1, 6) else 10 * 60_000L
+        delay(waitMs)
+        aerialIndex++
     }
 
     val accent = ACCENTS[config.accent.coerceIn(0, ACCENTS.size - 1)]
     val videoSpeed = VIDEO_SPEEDS[config.videoSpeed.coerceIn(VIDEO_SPEEDS.indices)]
-    val aerial = aerialWallpaper?.takeIf { net.connected && !aerialError }
-    val localVideo = config.videoUri.takeIf { config.useVideoWallpaper && it.isNotEmpty() }
+    // Changing settings shouldn't prepare streams or create video surfaces behind the dialog.
+    val aerial = aerialUrl?.takeIf { !showSettings && net.connected && !aerialFailed }
+    val localVideo = config.videoUri.takeIf { !showSettings && config.useVideoWallpaper && it.isNotEmpty() }
     val wallpaperContent: @Composable () -> Unit = {
         LauncherWallpaper(
             aerial = aerial,
@@ -424,12 +413,17 @@ fun LauncherApp(rescanTick: Int) {
             photo = wallpaperSharp,
             preset = presetBrush,
             speed = videoSpeed,
-            onAerialEnded = { wallpaperVersion++ },
-            onAerialError = { aerialError = true },
+            onAerialEnded = { aerialIndex++ },
+            onAerialFirstFrame = { consecutiveFailures = 0 },
+            onAerialError = {
+                if (!aerialFailed) {
+                    consecutiveFailures = (consecutiveFailures + 1).coerceAtMost(6)
+                    aerialFailed = true
+                }
+            },
         )
     }
 
-    var showSettings by remember { mutableStateOf(false) }
     if (showSettings) {
         DaemonTvTheme(accent) {
             SettingsSheet(
@@ -937,6 +931,7 @@ private fun LauncherWallpaper(
     preset: Brush,
     speed: Float,
     onAerialEnded: () -> Unit,
+    onAerialFirstFrame: () -> Unit,
     onAerialError: () -> Unit,
 ) {
     when {
@@ -946,6 +941,7 @@ private fun LauncherWallpaper(
             loop = false,
             coverBrush = preset,
             onEnded = onAerialEnded,
+            onFirstFrame = onAerialFirstFrame,
             onError = onAerialError,
         )
         localVideo != null -> VideoWallpaper(uri = localVideo, speed = speed, coverBrush = preset)
@@ -1389,10 +1385,14 @@ private fun VideoWallpaper(
     loop: Boolean = true,
     coverBrush: Brush,
     onEnded: () -> Unit = {},
+    onFirstFrame: () -> Unit = {},
     onError: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    val handleEnded by rememberUpdatedState(onEnded)
+    val handleFirstFrame by rememberUpdatedState(onFirstFrame)
+    val handleError by rememberUpdatedState(onError)
 
     // Slow fondu: a clip is hidden until its FIRST FRAME is actually rendered
     // (i.e. buffered enough to show), then fades up. On a source change the old
@@ -1431,6 +1431,9 @@ private fun VideoWallpaper(
                 .build().apply {
                     repeatMode = if (loop) androidx.media3.common.Player.REPEAT_MODE_ONE
                         else androidx.media3.common.Player.REPEAT_MODE_OFF
+                    trackSelectionParameters = trackSelectionParameters.buildUpon()
+                        .setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_AUDIO, true)
+                        .build()
                     volume = 0f
                     videoScalingMode =
                         androidx.media3.common.C.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING
@@ -1473,14 +1476,17 @@ private fun VideoWallpaper(
     DisposableEffect(player) {
         val p = player ?: return@DisposableEffect onDispose { }
         val listener = object : androidx.media3.common.Player.Listener {
-            override fun onRenderedFirstFrame() { firstFrameGen++ }
+            override fun onRenderedFirstFrame() {
+                firstFrameGen++
+                handleFirstFrame()
+            }
             override fun onPlaybackStateChanged(state: Int) {
                 // Clip finished (loop off) → advance to the next aerial.
-                if (state == androidx.media3.common.Player.STATE_ENDED) onEnded()
+                if (state == androidx.media3.common.Player.STATE_ENDED) handleEnded()
             }
             override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
-                android.util.Log.w("DaemonTV", "wallpaper play error ${error.errorCodeName}: $uri")
-                onError()
+                android.util.Log.w("DaemonTV", "wallpaper play error ${error.errorCodeName}")
+                handleError()
             }
         }
         p.addListener(listener)
@@ -1497,19 +1503,22 @@ private fun VideoWallpaper(
         runCatching {
             p.setMediaItem(androidx.media3.common.MediaItem.fromUri(uri))
             p.prepare()
+        }.onFailure {
+            android.util.Log.w("DaemonTV", "wallpaper preparation failed", it)
+            handleError()
+            return@LaunchedEffect
         }
-        // Stall watchdog: if no frame has rendered in 2.5s (a dead/unreachable
-        // stream), skip to the next clip instead of sitting on the cover. Cancelled
-        // automatically when the uri (or player) changes.
-        delay(2_500L)
+        // The first frame has to wait for both the network buffer and decoder.
+        // Cancel this check automatically when the URI or player changes.
+        delay(15_000L)
         // Only a real stall counts. While the app isn't RESUMED the SurfaceView may
         // have no surface, so NO clip can render — tripping here would falsely flag
         // an error and drop to the gradient. Skip unless resumed.
         val resumed = lifecycleOwner.lifecycle.currentState
             .isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
         if (firstFrameGen == genBefore && resumed) {
-            android.util.Log.w("DaemonTV", "wallpaper stalled (no frame in 2.5s), skipping: $uri")
-            onError()
+            android.util.Log.w("DaemonTV", "wallpaper stalled before the first frame")
+            handleError()
         }
     }
     // The new clip's first frame is on screen → fade it in slowly.
@@ -1525,8 +1534,14 @@ private fun VideoWallpaper(
     // shown yet, clear once the frame is up.
     Box(Modifier.fillMaxSize()) {
         androidx.compose.ui.viewinterop.AndroidView(
-            modifier = Modifier.fillMaxSize(),
-            factory = { ctx -> android.view.SurfaceView(ctx) },
+            modifier = Modifier.fillMaxSize().focusProperties { canFocus = false },
+            factory = { ctx ->
+                android.view.SurfaceView(ctx).apply {
+                    isFocusable = false
+                    isFocusableInTouchMode = false
+                    importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                }
+            },
             // Bind the surface to whichever player is current. Re-runs when the
             // player is rebuilt on return (the old, released one needs no cleanup);
             // a no-op when it's null after release.
