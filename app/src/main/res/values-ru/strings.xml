@@ -8,6 +8,7 @@
     <string name="wp_sunset">Закат</string>
     <string name="wp_deep">Глубина</string>
     <string name="wp_charcoal">Уголь</string>
+    <string name="wp_default">По умолчанию</string>
 
     <string name="cancel">Отмена</string>
     <string name="next">Далее</string>
@@ -41,8 +42,8 @@
     <string name="item_load_config_sub">Восстановить настройки из файла</string>
     <string name="toast_config_loaded">Конфигурация загружена — перезапуск рекомендуется</string>
     <string name="toast_config_bad">Неверный файл резервной копии</string>
-    <string name="item_android_settings">Настройки Android</string>
-    <string name="item_android_settings_sub">Открыть системные настройки устройства</string>
+    <string name="item_device_settings">Настройки устройства</string>
+    <string name="item_device_settings_sub">Открыть системные настройки устройства</string>
     <string name="item_display">Экран</string>
     <string name="item_wallpaper">Обои</string>
     <string name="item_wallpaper_sub">Статичный цвет или фото, или живое видео</string>
@@ -88,10 +89,10 @@
     <string name="vpn_system">Системные настройки VPN</string>
     <string name="vpn_dialog_title">Кнопка VPN открывает…</string>
 
-    <string name="about_desc">Лёгкий одноэкранный лаунчер для Android TV и Google TV.\n\nБез рекламы · без отслеживания · без фоновых служб. Сеть используется только для трансляции встроенных аэрообоев. Все ваши настройки хранятся в одном локальном файле на этом устройстве.</string>
-    <string name="about_foss">Свободное и открытое ПО</string>
-    <string name="about_license">Лицензия GNU General Public License v3.0 (GPLv3). Вы можете свободно использовать, изучать, делиться и изменять Daemon TV.</string>
-    <string name="about_thirdparty">Дизайн дивана: Twemoji (MIT). Аэровидео: коллекции Apple, Amazon и сообщества, транслируются от их владельцев.</string>
+    <string name="about_desc">Главный экран для Android TV и Google TV. Закрепляйте любимые приложения и переключайте входы телевизора с пульта.\n\nБез рекламы и отслеживания. Настройки хранятся на устройстве.</string>
+    <string name="about_foss">Открытый исходный код</string>
+    <string name="about_license">Daemon TV можно использовать, распространять и изменять на условиях лицензии GPL-3.0.</string>
+    <string name="about_thirdparty">Аэрообои загружаются из коллекций Apple, Amazon и сообщества.</string>
     <string name="rerun_wizard">Запустить мастер настройки снова</string>
     <string name="rerun_wizard_sub">Настройка лаунчера по умолчанию и советы для начала</string>
 
@@ -112,7 +113,7 @@
     <string name="wizard_skip">Пока пропустить</string>
     <string name="wizard_aosp_body">Это устройство позволяет выбрать домашнее приложение. Нажмите кнопку ниже, выберите Daemon TV в системном диалоге и подтвердите (выберите «Всегда», если спросят).</string>
     <string name="wizard_set_default">Установить лаунчером по умолчанию</string>
-    <string name="wizard_no_dialog_hint">Если диалог не появляется: Настройки Android &gt; Приложения &gt; Приложения по умолчанию &gt; Домашнее приложение &gt; Daemon TV. Или просто нажмите кнопку «Домой» — Android спросит, какой лаунчер использовать.</string>
+    <string name="wizard_no_dialog_hint">Если диалог не появляется: Настройки устройства &gt; Приложения &gt; Приложения по умолчанию &gt; Домашнее приложение &gt; Daemon TV. Или просто нажмите кнопку «Домой» — Android спросит, какой лаунчер использовать.</string>
     <string name="wizard_vpn_title">Кнопка VPN</string>
     <string name="wizard_vpn_body">Если вы используете VPN-приложение, выберите его — кнопка VPN в строке состояния будет открывать его. Пропустите, и кнопка VPN останется скрытой (можно включить позже в Настройки › Строка состояния).</string>
     <string name="wizard_vpn_none">VPN-приложений на этом устройстве не обнаружено.</string>
@@ -127,7 +128,6 @@
     <string name="ui_scale_auto_sub">Уменьшает интерфейс на ТВ с высоким DPI, чтобы он выглядел одинаково на всех устройствах</string>
     <string name="item_language">Язык</string>
     <string name="item_language_sub">Язык интерфейса</string>
-    <string name="lang_system">Системный по умолчанию</string>
     <string name="cat_all_apps">Все приложения</string>
 
     <!-- Launcher dashboard -->

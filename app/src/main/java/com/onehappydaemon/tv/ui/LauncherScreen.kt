@@ -41,6 +41,8 @@ import com.onehappydaemon.tv.data.ConfigStore
 import com.onehappydaemon.tv.data.LauncherConfig
 import com.onehappydaemon.tv.data.NetStatus
 import com.onehappydaemon.tv.data.WALLPAPER_DASHBOARD
+import com.onehappydaemon.tv.data.resolveLanguage
+import com.onehappydaemon.tv.data.supportedLanguage
 import com.onehappydaemon.tv.data.networkStatusFlow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -164,10 +166,14 @@ fun LauncherApp(rescanTick: Int) {
     // reads synchronously) and recreate the activity when it changes, so the new
     // locale takes effect without a restart.
     val activity = remember(context) { context.findActivity() }
-    LaunchedEffect(config.language) {
-        if (com.onehappydaemon.tv.MainActivity.currentLocalePref(context) != config.language) {
-            com.onehappydaemon.tv.MainActivity.persistLocale(context, config.language)
-            activity?.recreate()
+    val languagePreference = supportedLanguage(config.language)
+    LaunchedEffect(languagePreference) {
+        val previous = com.onehappydaemon.tv.MainActivity.currentLocalePref(context)
+        if (previous != languagePreference) {
+            com.onehappydaemon.tv.MainActivity.persistLocale(context, languagePreference)
+            if (resolveLanguage(previous) != resolveLanguage(languagePreference)) {
+                activity?.recreate()
+            }
         }
     }
     // The SurfaceView video wallpaper needs a transparent window to show through;
@@ -589,7 +595,7 @@ private fun LoadingScreen() {
         Modifier.fillMaxSize().background(Color(0xFF101216)),
         contentAlignment = Alignment.Center,
     ) {
-        // The couch logo, gently breathing, instead of a generic spinner.
+        // Pulse the launcher logo while reading the saved configuration.
         val transition = rememberInfiniteTransition(label = "load")
         val scale by transition.animateFloat(
             initialValue = 0.9f,
@@ -601,7 +607,7 @@ private fun LoadingScreen() {
             label = "pulse",
         )
         Image(
-            painter = androidx.compose.ui.res.painterResource(com.onehappydaemon.tv.R.drawable.ic_couch),
+            painter = androidx.compose.ui.res.painterResource(com.onehappydaemon.tv.R.drawable.ic_daemon),
             contentDescription = null,
             modifier = Modifier
                 .size(88.dp)

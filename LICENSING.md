@@ -33,7 +33,6 @@ These keep their own licenses, all compatible with GPLv3:
 
 | Component | Where | License |
 |---|---|---|
-| Couch artwork — Twemoji couch emoji ([source](https://github.com/twitter/twemoji)) | `art/daemon-tv.svg`, `res/drawable/ic_couch.xml`, app icon & banner | **MIT** |
 | Material Design icon path data — Google | `ui/Icons.kt` (vector path strings) | Apache-2.0 |
 | AndroidX / Jetpack Compose, `androidx.tv`, DataStore | framework / UI | Apache-2.0 |
 | AndroidX Media3 (ExoPlayer) + OkHttp data source | video wallpaper | Apache-2.0 |

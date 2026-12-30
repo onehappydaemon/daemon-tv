@@ -10,7 +10,7 @@
 
 ![License](https://img.shields.io/badge/license-GPL--3.0-blue)
 ![Platform](https://img.shields.io/badge/Android%20TV%20·%20Google%20TV-3DDC84?logo=android&logoColor=white)
-![Languages](https://img.shields.io/badge/languages-17%2B-orange)
+![Languages](https://img.shields.io/badge/languages-2-orange)
 
 [**English**](#english) · [中文](#chinese) — [Contributing](CONTRIBUTING.md) · [Licensing](LICENSING.md)
 
@@ -25,7 +25,7 @@ One screen, remote-driven, for 1080p and 4K TVs. No network requests out of the 
 - **Home, Apps and Inputs** with a favorites row you can edit and reorder.
 - **Wallpapers** — gradients, your own photo, a looping video, or optional built-in aerial videos (Apple / Amazon / community, streamed only when enabled), with speed control and cross-fades.
 - **Save & load** favorites, wallpaper and other settings as a JSON file.
-- **18 languages** with a dedicated language picker in Launcher settings.
+- **English and Russian** with a language picker in Launcher settings.
 - **Adjustable** interface scale and wallpaper dimming.
 - **Status row** — clock, network state, optional VPN button.
 - **D-pad navigation** across the launcher and its settings.
@@ -114,7 +114,7 @@ No ads, analytics, accounts or background services. The only network use is opti
 
 ## Contributing & translations
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Adding a language is copying `values/strings.xml` to `values-<lang>/` and translating the values.
+See [CONTRIBUTING.md](CONTRIBUTING.md). English strings are in `values/strings.xml` and Russian strings are in `values-ru/strings.xml`.
 
 <br>
 
@@ -132,7 +132,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Adding a language is copying `values/str
 
 ![License](https://img.shields.io/badge/license-GPL--3.0-blue)
 ![Platform](https://img.shields.io/badge/Android%20TV%20·%20Google%20TV-3DDC84?logo=android&logoColor=white)
-![Languages](https://img.shields.io/badge/languages-17%2B-orange)
+![Languages](https://img.shields.io/badge/languages-2-orange)
 
 [English](#english) · [**中文**](#chinese) — [参与贡献](CONTRIBUTING.md) · [许可证](LICENSING.md)
 
@@ -148,7 +148,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Adding a language is copying `values/str
 - **壁纸**——渐变、你自己的照片、循环视频，或可选的内置航拍视频（Apple / Amazon / 社区，仅在开启时才联网），带速度控制与淡入淡出。
 - **可调**界面缩放与壁纸亮度。
 - **保存与加载**收藏、壁纸和其他设置，支持 JSON 文件。
-- **18 种语言**（另加英文），在启动器设置中可选择语言。
+- **英语和俄语**，可在启动器设置中切换。
   العربية · Deutsch · Español · Français · हिन्दी · Bahasa Indonesia · Italiano · 日本語 · 한국어 · Nederlands · Polski · Português · Русский · ไทย · Türkçe · Tiếng Việt · 中文。
 
 ---
@@ -235,4 +235,4 @@ adb shell pm disable-user --user 0 com.google.android.tungsten.setupwraith   # �
 
 ## 参与贡献与翻译
 
-见 [CONTRIBUTING.md](CONTRIBUTING.md)。添加一种语言只需把 `values/strings.xml` 复制到 `values-<语言>/` 并翻译其中的值。
+见 [CONTRIBUTING.md](CONTRIBUTING.md)。英文文本位于 `values/strings.xml`，俄文文本位于 `values-ru/strings.xml`。

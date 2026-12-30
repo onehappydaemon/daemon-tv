@@ -104,13 +104,12 @@ fun SetupWizard(onDone: () -> Unit, onVpnChosen: (String?) -> Unit) {
                 .padding(horizontal = 36.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // Branding: the couch, on every wizard step.
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Image(
-                    painter = painterResource(R.drawable.ic_couch),
+                    painter = painterResource(R.drawable.ic_daemon),
                     contentDescription = null,
                     modifier = Modifier.size(44.dp),
                 )

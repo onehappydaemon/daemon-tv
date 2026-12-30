@@ -48,7 +48,7 @@ app/src/main/java/com/onehappydaemon/tv/
   ui/SettingsSheet.kt       D-pad settings panel (animated sub-screens)
   ui/SetupWizard.kt         first-run wizard (default-home + VPN steps)
   ui/DashboardComponents.kt, Theme.kt, Icons.kt
-app/src/main/res/          strings (values + 17 locales), drawables, themes
+app/src/main/res/          English and Russian strings, drawables, themes
 ```
 
 ## Conventions
@@ -61,9 +61,7 @@ app/src/main/res/          strings (values + 17 locales), drawables, themes
 
 ## Translations
 
-To add or fix a language, copy `app/src/main/res/values/strings.xml` to `values-<code>/strings.xml` and translate the *values* (keep the `name="..."` keys). Android selects the right file automatically; English is the fallback.
-
-Currently shipped: `ar de es fr hi in it ja ko nl pl pt ru th tr vi zh` (+ English).
+Use `values/strings.xml` for English and `values-ru/strings.xml` for Russian. Keep the `name="..."` keys in sync. English is the fallback.
 
 Universal symbols (`0.5×`, `◄` / `►`) don't need translating.
 
@@ -72,7 +70,7 @@ Universal symbols (`0.5×`, `◄` / `►`) don't need translating.
 1. Keep changes focused; describe *what* and *why*.
 2. Make sure `./gradlew assembleDebug` passes and the app runs on a real (or emulated) Android TV.
 3. For UI changes, attach a screenshot.
-4. New user-facing strings must be added to `values/strings.xml` (and ideally `values-fr`, `values-zh`).
+4. Add new user-facing strings to both `values/strings.xml` and `values-ru/strings.xml`.
 
 <br>
 
@@ -128,7 +126,7 @@ app/src/main/java/com/onehappydaemon/tv/
   ui/SettingsSheet.kt       方向键设置面板（子页面带动画）
   ui/SetupWizard.kt         首次运行向导（默认主页 + VPN 步骤）
   ui/DashboardComponents.kt、Theme.kt、Icons.kt
-app/src/main/res/          字符串（values + 17 种语言）、图形、主题
+app/src/main/res/          英语和俄语文本、图形、主题
 ```
 
 ## 约定
@@ -141,9 +139,7 @@ app/src/main/res/          字符串（values + 17 种语言）、图形、主�
 
 ## 翻译
 
-添加或修正某语言，把 `app/src/main/res/values/strings.xml` 复制为 `values-<代码>/strings.xml`，并翻译其中的*值*（保留 `name="..."` 键）。Android 会自动选择对应文件；英文为回退。
-
-现有语言：`ar de es fr hi in it ja ko nl pl pt ru th tr vi zh`（外加英文）。
+英文文本使用 `values/strings.xml`，俄文文本使用 `values-ru/strings.xml`。请保持 `name="..."` 键一致。默认回退到英文。
 
 通用符号（`0.5×`、`◄` / `►`）无需翻译。
 
@@ -152,4 +148,4 @@ app/src/main/res/          字符串（values + 17 种语言）、图形、主�
 1. 改动保持聚焦；说明*做了什么*以及*为什么*。
 2. 确保 `./gradlew assembleDebug` 通过，且应用能在真实（或模拟）Android TV 上运行。
 3. UI 改动请附截图。
-4. 新的面向用户字符串必须加入 `values/strings.xml`（最好也加入 `values-fr`、`values-zh`）。
+4. 新的面向用户字符串应同时加入 `values/strings.xml` 和 `values-ru/strings.xml`。

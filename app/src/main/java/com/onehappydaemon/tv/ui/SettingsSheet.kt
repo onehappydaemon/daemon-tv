@@ -44,6 +44,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
@@ -62,6 +63,8 @@ import com.onehappydaemon.tv.data.AppEntry
 import com.onehappydaemon.tv.data.ConfigStore
 import com.onehappydaemon.tv.data.DATE_FORMATS
 import com.onehappydaemon.tv.data.LauncherConfig
+import com.onehappydaemon.tv.data.LANGUAGES
+import com.onehappydaemon.tv.data.resolveLanguage
 import kotlinx.coroutines.Dispatchers
 import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.launch
@@ -340,12 +343,12 @@ private fun MainScreen(
             selected = false, onClick = onLauncher,
             headlineContent = { Text(stringResource(R.string.item_launcher_settings)) },
             supportingContent = { Text(stringResource(R.string.item_launcher_settings_sub)) },
-            leadingContent = { Icon(painter = androidx.compose.ui.res.painterResource(R.drawable.ic_couch), contentDescription = null, modifier = Modifier.size(24.dp)) },
+            leadingContent = { Icon(painterResource(R.drawable.ic_daemon), contentDescription = null, modifier = Modifier.size(24.dp)) },
         )
         SettingsItem(
             selected = false, onClick = onSystemSettings,
-            headlineContent = { Text(stringResource(R.string.item_android_settings)) },
-            supportingContent = { Text(stringResource(R.string.item_android_settings_sub)) },
+            headlineContent = { Text(stringResource(R.string.item_device_settings)) },
+            supportingContent = { Text(stringResource(R.string.item_device_settings_sub)) },
             leadingContent = { Icon(AppIcons.Gear, contentDescription = null) },
         )
         SettingsItem(
@@ -378,7 +381,7 @@ private fun AboutScreen(
             modifier = Modifier.padding(start = 8.dp, top = 4.dp),
         ) {
             Image(
-                painter = androidx.compose.ui.res.painterResource(R.drawable.ic_couch),
+                painter = painterResource(R.drawable.ic_daemon),
                 contentDescription = null,
                 modifier = Modifier.size(44.dp),
             )
@@ -684,11 +687,10 @@ private fun LanguageScreen(
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.padding(bottom = 12.dp, start = 8.dp),
         )
-        val f = initialFocus()
-        com.onehappydaemon.tv.data.LANGUAGES.forEachIndexed { i, code ->
-            // Endonym: each language named in its own tongue (no per-language strings)
-            val label = if (code.isEmpty()) stringResource(R.string.lang_system)
-            else java.util.Locale(code).let { it.getDisplayName(it) }
+        val activeLanguage = resolveLanguage(config.language)
+        val focus = initialFocus()
+        LANGUAGES.forEach { code ->
+            val label = java.util.Locale(code).let { it.getDisplayName(it) }
                 .replaceFirstChar { it.uppercase() }
             SettingsItem(
                 selected = false,
@@ -699,8 +701,8 @@ private fun LanguageScreen(
                     }
                 },
                 headlineContent = { Text(label) },
-                trailingContent = { CheckMark(checked = config.language == code) },
-                modifier = if (i == 0) Modifier.focusRequester(f) else Modifier,
+                trailingContent = { CheckMark(checked = activeLanguage == code) },
+                modifier = if (activeLanguage == code) Modifier.focusRequester(focus) else Modifier,
             )
         }
     }
@@ -885,17 +887,9 @@ private fun WallpaperScreen(
             trailingContent = { CheckMark(checked = staticActive) },
         )
         if (staticActive) {
-            val presetNames = listOf(
-                stringResource(R.string.wp_midnight),
-                stringResource(R.string.wp_aurora),
-                stringResource(R.string.wp_sunset),
-                stringResource(R.string.wp_deep),
-                stringResource(R.string.wp_charcoal),
-                stringResource(R.string.app_name),
-            )
             SelectorRow(
                 label = stringResource(R.string.preset_label),
-                value = presetNames[presetIdx],
+                value = stringResource(WALLPAPERS[presetIdx].label),
                 steps = WALLPAPERS.size,
                 current = presetIdx,
                 onSelect = { v -> onPreset(v) },

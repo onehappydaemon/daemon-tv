@@ -12,6 +12,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
+import com.onehappydaemon.tv.data.resolveLanguage
 import com.onehappydaemon.tv.ui.LauncherApp
 import java.util.Locale
 
@@ -41,9 +42,7 @@ class MainActivity : ComponentActivity() {
         // and off the DataStore (a runBlocking DataStore read here blocked the main
         // thread and made language changes hang until a restart). LauncherApp keeps
         // this mirror in sync with the DataStore config and triggers recreate().
-        val lang = newBase.getSharedPreferences(LOCALE_PREFS, MODE_PRIVATE)
-            .getString(LOCALE_KEY, "").orEmpty()
-        super.attachBaseContext(if (lang.isEmpty()) newBase else applyLocale(newBase, lang))
+        super.attachBaseContext(applyLocale(newBase, resolveLanguage(currentLocalePref(newBase))))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -90,11 +89,8 @@ class MainActivity : ComponentActivity() {
             context.getSharedPreferences(LOCALE_PREFS, MODE_PRIVATE)
                 .getString(LOCALE_KEY, "").orEmpty()
 
-        fun applyLocale(context: Context, lang: String): Context {
-            val locale = if (lang.contains('-')) {
-                val parts = lang.split('-')
-                Locale(parts[0], parts.getOrElse(1) { "" })
-            } else Locale(lang)
+        private fun applyLocale(context: Context, lang: String): Context {
+            val locale = Locale(lang)
             Locale.setDefault(locale)
             val config = Configuration(context.resources.configuration)
             config.setLocale(locale)

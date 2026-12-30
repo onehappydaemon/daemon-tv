@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <string name="app_name" translatable="false">Daemon TV</string>
     <string name="app_developer" translatable="false">onehappydaemon</string>
 
@@ -12,6 +12,7 @@
     <string name="wp_sunset">Sunset</string>
     <string name="wp_deep">Deep</string>
     <string name="wp_charcoal">Charcoal</string>
+    <string name="wp_default">Default</string>
 
     <!-- Common -->
     <string name="cancel">Cancel</string>
@@ -44,8 +45,8 @@
     <string name="item_app_sub">Launch any app, open its info page</string>
     <string name="item_launcher_settings">Launcher settings</string>
     <string name="item_launcher_settings_sub">Language, save and restore your setup</string>
-    <string name="item_android_settings">Android settings</string>
-    <string name="item_android_settings_sub">Open the system settings of this device</string>
+    <string name="item_device_settings">Device settings</string>
+    <string name="item_device_settings_sub">Open the system settings of this device</string>
     <string name="item_display">Display</string>
     <string name="item_wallpaper">Wallpaper</string>
     <string name="item_wallpaper_sub">Static color or photo, or a live video</string>
@@ -53,7 +54,6 @@
     <string name="item_statusbar_sub">Visibility, clock format, VPN app</string>
     <string name="item_language">Language</string>
     <string name="item_language_sub">Interface language</string>
-    <string name="lang_system">System default</string>
     <string name="item_save_config">Save configuration</string>
     <string name="item_save_config_sub">Export your settings, categories and layout as a file</string>
     <string name="item_load_config">Load configuration</string>
@@ -109,10 +109,10 @@
     <string name="vpn_dialog_title">VPN button opens…</string>
 
     <!-- Settings: about -->
-    <string name="about_desc">A lightweight, one-screen launcher for Android TV and Google TV. No ads, no tracking, no background services.</string>
-    <string name="about_foss">Free &amp; open source</string>
-    <string name="about_license">Licensed under the GNU GPLv3 — use, study, share and modify freely.</string>
-    <string name="about_thirdparty">Couch artwork: Twemoji (MIT). Aerial videos: Apple, Amazon and community collections.</string>
+    <string name="about_desc">A home screen for Android TV and Google TV. Pin your favorite apps and switch TV inputs with your remote.\n\nNo ads or tracking. Your settings stay on the device.</string>
+    <string name="about_foss">Open source</string>
+    <string name="about_license">Use, share and modify Daemon TV under the GPL-3.0 license.</string>
+    <string name="about_thirdparty">Aerial wallpapers are streamed from Apple, Amazon and community collections.</string>
     <string name="rerun_wizard">Run setup wizard again</string>
     <string name="rerun_wizard_sub">Default-launcher setup and first-run tips</string>
 
@@ -121,9 +121,9 @@
     <string name="wizard_privacy_body">Privacy note — nothing to grant: Daemon TV requests no location, no microphone, and runs no background services. Everything it needs was granted at install.</string>
     <string name="wizard_home_title">Set as your home screen</string>
     <string name="wizard_already_default">✓ Done — Daemon TV is already your default launcher on this device.</string>
-    <string name="wizard_redmi_home_body" tools:ignore="MissingTranslation">Choose Daemon TV if HyperOS opens the home app picker.</string>
-    <string name="wizard_redmi_home_adb" tools:ignore="MissingTranslation">If HyperOS hides the picker, run this command on the computer connected to your TV over ADB. Then select “Check again”.</string>
-    <string name="wizard_redmi_home_verify" tools:ignore="MissingTranslation">To check the remote, open another app and press Home. It should return you to Daemon TV.</string>
+    <string name="wizard_redmi_home_body">Choose Daemon TV if HyperOS opens the home app picker.</string>
+    <string name="wizard_redmi_home_adb">If HyperOS hides the picker, run this command on the computer connected to your TV over ADB. Then select “Check again”.</string>
+    <string name="wizard_redmi_home_verify">To check the remote, open another app and press Home. It should return you to Daemon TV.</string>
     <string name="wizard_gtv_intro">This is a certified Google TV device. Google does not allow changing the home app from the on-screen settings, so pick one of these two methods:</string>
     <string name="wizard_gtv_adb">1 — ADB (recommended, one-time):\n• Settings &gt; System &gt; About &gt; click "Android TV OS build" 7 times to unlock Developer options\n• Settings &gt; System &gt; Developer options &gt; enable USB/Wireless debugging\n• From a computer on the same network, run:</string>
     <string name="wizard_gtv_overlay">If the system launcher still overlays Daemon TV after that (seen on Hisense and others), find it and disable it — reversible with "pm enable" anytime:</string>
@@ -134,7 +134,7 @@
     <string name="wizard_skip">Skip for now</string>
     <string name="wizard_aosp_body">This device allows choosing a home app. Press the button below, pick Daemon TV in the system dialog and confirm (choose "Always" if asked).</string>
     <string name="wizard_set_default">Set as default launcher</string>
-    <string name="wizard_no_dialog_hint">If no dialog appears: Android settings &gt; Apps &gt; Default apps &gt; Home app &gt; Daemon TV. Or simply press the Home button — Android will ask which launcher to use.</string>
+    <string name="wizard_no_dialog_hint">If no dialog appears: Device settings &gt; Apps &gt; Default apps &gt; Home app &gt; Daemon TV. Or simply press the Home button — Android will ask which launcher to use.</string>
     <string name="wizard_vpn_title">VPN button</string>
     <string name="wizard_vpn_body">If you use a VPN app, pick it — the VPN button in the status bar will open it. Skip and the VPN button stays hidden (you can enable it later in Settings › Status bar).</string>
     <string name="wizard_vpn_none">No VPN app detected on this device.</string>
@@ -147,37 +147,37 @@
     <string name="cat_all_apps">All apps</string>
 
     <!-- Launcher dashboard -->
-    <string name="dashboard_home" tools:ignore="MissingTranslation">Home</string>
-    <string name="dashboard_inputs" tools:ignore="MissingTranslation">Inputs</string>
-    <string name="dashboard_favorites" tools:ignore="MissingTranslation">Favorites</string>
-    <string name="dashboard_add_favorites" tools:ignore="MissingTranslation">Add to favorites</string>
-    <string name="dashboard_remove_favorite" tools:ignore="MissingTranslation">Remove from favorites</string>
-    <string name="dashboard_signal_sources" tools:ignore="MissingTranslation">Signal sources</string>
-    <string name="dashboard_moving" tools:ignore="MissingTranslation">Moving</string>
-    <string name="dashboard_no_apps" tools:ignore="MissingTranslation">No apps available</string>
-    <string name="dashboard_no_inputs" tools:ignore="MissingTranslation">No TV inputs available</string>
-    <string name="dashboard_input_unavailable" tools:ignore="MissingTranslation">This input could not be opened</string>
-    <string name="dashboard_input_connected" tools:ignore="MissingTranslation">Connected</string>
-    <string name="dashboard_input_standby" tools:ignore="MissingTranslation">Standby</string>
-    <string name="dashboard_input_disconnected" tools:ignore="MissingTranslation">Not connected</string>
-    <string name="dashboard_input_tuner" tools:ignore="MissingTranslation">Antenna</string>
-    <string name="dashboard_tv" tools:ignore="MissingTranslation">TV</string>
-    <string name="dashboard_add_apps" tools:ignore="MissingTranslation">Add apps</string>
-    <string name="dashboard_add_count" tools:ignore="MissingTranslation">Add (%1$d)</string>
-    <string name="dashboard_network" tools:ignore="MissingTranslation">Network settings</string>
-    <string name="dashboard_empty_favorites" tools:ignore="MissingTranslation">Favorites are empty</string>
-    <string name="dashboard_empty_favorites_hint" tools:ignore="MissingTranslation">Add your favorite apps for quick access.</string>
-    <string name="dashboard_add_apps_hint" tools:ignore="MissingTranslation">Choose the apps to pin to Home.</string>
-    <string name="dashboard_no_more_favorites" tools:ignore="MissingTranslation">All available apps are already in favorites.</string>
-    <string name="dashboard_favorite_position" tools:ignore="MissingTranslation">Position in favorites</string>
-    <string name="dashboard_position_of" tools:ignore="MissingTranslation">%1$d of %2$d</string>
-    <string name="dashboard_choose" tools:ignore="MissingTranslation">Select</string>
-    <string name="dashboard_confirm" tools:ignore="MissingTranslation">Confirm</string>
-    <string name="dashboard_mark" tools:ignore="MissingTranslation">Mark</string>
-    <string name="dashboard_save" tools:ignore="MissingTranslation">Save</string>
-    <string name="dashboard_hold_for_menu" tools:ignore="MissingTranslation">Hold for menu</string>
-    <string name="dashboard_switch_input" tools:ignore="MissingTranslation">Switch input</string>
-    <string name="dashboard_tabs" tools:ignore="MissingTranslation">Tabs</string>
-    <string name="dashboard_add" tools:ignore="MissingTranslation">Add</string>
-    <string name="dashboard_actions" tools:ignore="MissingTranslation">Actions</string>
+    <string name="dashboard_home">Home</string>
+    <string name="dashboard_inputs">Inputs</string>
+    <string name="dashboard_favorites">Favorites</string>
+    <string name="dashboard_add_favorites">Add to favorites</string>
+    <string name="dashboard_remove_favorite">Remove from favorites</string>
+    <string name="dashboard_signal_sources">Signal sources</string>
+    <string name="dashboard_moving">Moving</string>
+    <string name="dashboard_no_apps">No apps available</string>
+    <string name="dashboard_no_inputs">No TV inputs available</string>
+    <string name="dashboard_input_unavailable">This input could not be opened</string>
+    <string name="dashboard_input_connected">Connected</string>
+    <string name="dashboard_input_standby">Standby</string>
+    <string name="dashboard_input_disconnected">Not connected</string>
+    <string name="dashboard_input_tuner">Antenna</string>
+    <string name="dashboard_tv">TV</string>
+    <string name="dashboard_add_apps">Add apps</string>
+    <string name="dashboard_add_count">Add (%1$d)</string>
+    <string name="dashboard_network">Network settings</string>
+    <string name="dashboard_empty_favorites">Favorites are empty</string>
+    <string name="dashboard_empty_favorites_hint">Add your favorite apps for quick access.</string>
+    <string name="dashboard_add_apps_hint">Choose the apps to pin to Home.</string>
+    <string name="dashboard_no_more_favorites">All available apps are already in favorites.</string>
+    <string name="dashboard_favorite_position">Position in favorites</string>
+    <string name="dashboard_position_of">%1$d of %2$d</string>
+    <string name="dashboard_choose">Select</string>
+    <string name="dashboard_confirm">Confirm</string>
+    <string name="dashboard_mark">Mark</string>
+    <string name="dashboard_save">Save</string>
+    <string name="dashboard_hold_for_menu">Hold for menu</string>
+    <string name="dashboard_switch_input">Switch input</string>
+    <string name="dashboard_tabs">Tabs</string>
+    <string name="dashboard_add">Add</string>
+    <string name="dashboard_actions">Actions</string>
 </resources>

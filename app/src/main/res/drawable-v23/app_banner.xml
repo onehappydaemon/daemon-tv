@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 320x180 Google TV banner: blue-sky gradient + couch -->
+<!-- 320x180 Google TV banner: Daemon TV mark on a dark gradient -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
             <size android:width="320dp" android:height="180dp" />
             <gradient
                 android:type="linear"
-                android:angle="270"
-                android:startColor="#1E3A5F"
-                android:centerColor="#3E78AE"
-                android:endColor="#9BD0F0" />
+                android:angle="315"
+                android:startColor="#17122B"
+                android:centerColor="#242148"
+                android:endColor="#0C284C" />
         </shape>
     </item>
     <item
         android:width="104dp"
         android:height="104dp"
         android:gravity="center"
-        android:drawable="@drawable/ic_couch" />
+        android:drawable="@drawable/ic_daemon" />
 </layer-list>

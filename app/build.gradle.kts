@@ -15,6 +15,7 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0.0"
+        resourceConfigurations += listOf("en", "ru")
     }
 
     buildTypes {
@@ -30,7 +31,7 @@ android {
 
     bundle {
         language {
-            // The in-app language picker needs all translations installed.
+            // Keep Russian available even when the device uses English.
             enableSplit = false
         }
     }

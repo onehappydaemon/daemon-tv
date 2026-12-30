@@ -1,10 +1,12 @@
 package com.onehappydaemon.tv.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.darkColorScheme
+import com.onehappydaemon.tv.R
 
 val ACCENTS = listOf(
     Color(0xFF8AB4F8),
@@ -15,15 +17,15 @@ val ACCENTS = listOf(
     Color(0xFF78D9EC),
 )
 
-data class WallpaperPreset(val name: String, val colors: List<Color>)
+data class WallpaperPreset(@StringRes val label: Int, val colors: List<Color>)
 
 val WALLPAPERS = listOf(
-    WallpaperPreset("Midnight", listOf(Color(0xFF0F2027), Color(0xFF203A43), Color(0xFF2C5364))),
-    WallpaperPreset("Aurora", listOf(Color(0xFF13547A), Color(0xFF2B825B), Color(0xFF80D0C7))),
-    WallpaperPreset("Sunset", listOf(Color(0xFF41295A), Color(0xFF8F4A3E), Color(0xFFD76D77))),
-    WallpaperPreset("Deep", listOf(Color(0xFF000428), Color(0xFF004683))),
-    WallpaperPreset("Charcoal", listOf(Color(0xFF16161A), Color(0xFF232526), Color(0xFF2F3437))),
-    WallpaperPreset("Daemon TV", listOf(Color(0xFF100B2B), Color(0xFF28215A), Color(0xFF063B79))),
+    WallpaperPreset(R.string.wp_midnight, listOf(Color(0xFF0F2027), Color(0xFF203A43), Color(0xFF2C5364))),
+    WallpaperPreset(R.string.wp_aurora, listOf(Color(0xFF13547A), Color(0xFF2B825B), Color(0xFF80D0C7))),
+    WallpaperPreset(R.string.wp_sunset, listOf(Color(0xFF41295A), Color(0xFF8F4A3E), Color(0xFFD76D77))),
+    WallpaperPreset(R.string.wp_deep, listOf(Color(0xFF000428), Color(0xFF004683))),
+    WallpaperPreset(R.string.wp_charcoal, listOf(Color(0xFF16161A), Color(0xFF232526), Color(0xFF2F3437))),
+    WallpaperPreset(R.string.wp_default, listOf(Color(0xFF100B2B), Color(0xFF28215A), Color(0xFF063B79))),
 )
 
 fun WallpaperPreset.brush(): Brush = Brush.linearGradient(colors)
