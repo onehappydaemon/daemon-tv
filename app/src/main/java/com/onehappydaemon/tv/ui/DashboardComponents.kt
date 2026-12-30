@@ -68,6 +68,7 @@ import kotlin.math.max
 
 internal val DashboardMuted = Color(0xFFC4C5D0)
 internal val DashboardPanel = Color(0xFF171A25)
+internal val DashboardFooterInset = 31.dp
 private val DashboardFocus = Color(0xFFE8E9EF)
 private val DashboardInk = Color(0xFF171A25)
 
@@ -356,7 +357,7 @@ internal fun DashboardMenu(
                 "↑ ↓" to stringResource(R.string.dashboard_choose),
                 "OK" to stringResource(R.string.dashboard_confirm),
                 "↩" to stringResource(R.string.menu_close),
-                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 46.dp, bottom = 31.dp),
+                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 46.dp, bottom = DashboardFooterInset),
             )
         }
         LaunchedEffect(Unit) { firstItem.requestFocus() }

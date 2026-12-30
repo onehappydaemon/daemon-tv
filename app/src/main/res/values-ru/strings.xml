@@ -192,9 +192,6 @@
     <string name="dashboard_tv">ТВ</string>
     <string name="dashboard_add_apps">Добавить приложения</string>
     <string name="dashboard_add_count">Добавить (%1$d)</string>
-    <string name="dashboard_force_stop">Принудительно остановить</string>
-    <string name="dashboard_force_stop_hint">Нажмите «Остановить» на экране сведений о приложении</string>
-    <string name="dashboard_app_settings">Настройки приложения</string>
     <string name="dashboard_network">Настройки сети</string>
     <string name="dashboard_empty_favorites">Избранное пусто</string>
     <string name="dashboard_empty_favorites_hint">Добавьте любимые приложения для быстрого доступа.</string>

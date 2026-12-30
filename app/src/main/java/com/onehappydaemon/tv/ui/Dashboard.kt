@@ -304,7 +304,10 @@ internal fun Dashboard(
                 }
                 when {
                     picking || page == DashboardPage.Apps -> {
-                        Column(Modifier.fillMaxSize().padding(top = topOfCards, bottom = if (picking) 46.dp else 56.dp)) {
+                        Column(
+                            Modifier.fillMaxSize()
+                                .padding(top = topOfCards, bottom = if (picking) DashboardFooterInset else 56.dp),
+                        ) {
                             if (visibleApps.isEmpty()) {
                                 Text(stringResource(R.string.dashboard_no_apps), Modifier.weight(1f), color = DashboardMuted, fontSize = 20.sp)
                             } else {
@@ -451,7 +454,7 @@ internal fun Dashboard(
                             openFocus = openFocus,
                             onOpen = { featured?.let { Actions.launchApp(context, it.pkg) } },
                             onMenu = { featured?.let { menu = OpenMenu(it, null) } },
-                            modifier = Modifier.align(Alignment.BottomStart).padding(bottom = if (featured == null) 72.dp else 46.dp)
+                            modifier = Modifier.align(Alignment.BottomStart).padding(bottom = DashboardFooterInset)
                                 .width(maxWidth * .52f),
                         )
                     }
@@ -461,7 +464,7 @@ internal fun Dashboard(
 
         if (menu == null) Footer(
             page, picking, move != null, favorites.isEmpty(), featured != null,
-            Modifier.align(Alignment.BottomEnd).padding(end = DashboardGutter, bottom = 31.dp),
+            Modifier.align(Alignment.BottomEnd).padding(end = DashboardGutter, bottom = DashboardFooterInset),
         )
 
         menu?.let { opened ->
@@ -484,11 +487,6 @@ internal fun Dashboard(
                     add(action(R.string.dashboard_add_favorites, AppIcons.Star) { addFavorites(listOf(app.pkg)) })
                 }
                 add(action(R.string.menu_app_info, AppIcons.Info) { Actions.openAppInfo(context, app.pkg) })
-                add(action(R.string.dashboard_force_stop, AppIcons.Stop) {
-                    Actions.openAppInfo(context, app.pkg)
-                    Actions.toast(context, context.getString(R.string.dashboard_force_stop_hint))
-                })
-                add(action(R.string.dashboard_app_settings, AppIcons.Gear) { Actions.openAppSettings(context, app.pkg) })
             }
             DashboardMenu(app, items, opened.heldAt, onDismiss = { menu = null })
         }

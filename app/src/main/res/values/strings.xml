@@ -208,9 +208,6 @@
     <string name="dashboard_tv" tools:ignore="MissingTranslation">TV</string>
     <string name="dashboard_add_apps" tools:ignore="MissingTranslation">Add apps</string>
     <string name="dashboard_add_count" tools:ignore="MissingTranslation">Add (%1$d)</string>
-    <string name="dashboard_force_stop" tools:ignore="MissingTranslation">Force stop</string>
-    <string name="dashboard_force_stop_hint" tools:ignore="MissingTranslation">Select Force stop on the app info screen</string>
-    <string name="dashboard_app_settings" tools:ignore="MissingTranslation">App settings</string>
     <string name="dashboard_network" tools:ignore="MissingTranslation">Network settings</string>
     <string name="dashboard_empty_favorites" tools:ignore="MissingTranslation">Favorites are empty</string>
     <string name="dashboard_empty_favorites_hint" tools:ignore="MissingTranslation">Add your favorite apps for quick access.</string>
