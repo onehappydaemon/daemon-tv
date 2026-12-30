@@ -33,6 +33,9 @@
 
     <!-- Toasts -->
     <string name="toast_cannot_open">Could not open app</string>
+    <string name="toast_choose_app_in_settings">Select the app in device settings</string>
+    <string name="toast_app_info_unavailable">App info is unavailable on this TV</string>
+    <string name="toast_network_settings_unavailable">Network settings are unavailable on this TV</string>
     <string name="toast_no_launchable">App has no launchable screen</string>
     <string name="toast_no_picker">No file picker app available</string>
 

@@ -25,6 +25,9 @@
     <string name="menu_uninstall">Удалить</string>
 
     <string name="toast_cannot_open">Не удалось открыть приложение</string>
+    <string name="toast_choose_app_in_settings">Выберите приложение в настройках устройства</string>
+    <string name="toast_app_info_unavailable">Сведения о приложении недоступны на этом телевизоре</string>
+    <string name="toast_network_settings_unavailable">Настройки сети недоступны на этом телевизоре</string>
     <string name="toast_no_launchable">У приложения нет запускаемого экрана</string>
     <string name="toast_no_picker">Нет доступного выбора файлов</string>
 

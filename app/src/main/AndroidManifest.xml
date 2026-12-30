@@ -15,8 +15,7 @@
         android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- Only used to stream the built-in aerial videos (Apple/Amazon CDNs).
-         The launcher makes no other network requests. -->
+    <!-- Streams optional aerial videos and loads app backgrounds from GitHub. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Show the system uninstall dialog -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />

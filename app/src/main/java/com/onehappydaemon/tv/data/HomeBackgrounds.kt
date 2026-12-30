@@ -3,7 +3,9 @@ package com.onehappydaemon.tv.data
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.util.LruCache
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -32,6 +34,10 @@ internal object HomeBackgrounds {
         .callTimeout(12, TimeUnit.SECONDS)
         .build()
     private val downloads = Mutex()
+    private val lastShown = LruCache<String, File>(64)
+    private val decoded = object : LruCache<File, ImageBitmap>(20 * 1024 * 1024) {
+        override fun sizeOf(key: File, value: ImageBitmap) = value.asAndroidBitmap().allocationByteCount
+    }
     private const val RefreshMs = 5 * 60_000L
     private const val RetryMs = 30_000L
     private const val MaxCatalogBytes = 256L * 1024
@@ -39,32 +45,55 @@ internal object HomeBackgrounds {
     private const val MaxCacheBytes = 96L * 1024 * 1024
     private val supportedFormats = setOf("jpg", "jpeg", "png", "webp")
 
-    fun observe(context: Context, pkg: String, online: Boolean, seed: Int) = flow<ImageBitmap?> {
+    class Selection internal constructor(
+        val pkg: String,
+        internal val previous: File?,
+    ) {
+        internal var path: String? = null
+        internal var shown: File? = null
+    }
+
+    fun select(pkg: String) = Selection(pkg, lastShown.get(pkg))
+
+    fun observe(context: Context, selection: Selection, online: Boolean) = flow<ImageBitmap?> {
+        val pkg = selection.pkg
         val root = File(context.cacheDir, "home-backgrounds")
         val catalogFile = File(root, "backgrounds.json")
         val appDir = File(root, pkg)
-        val random = Random(seed)
         val metrics = context.resources.displayMetrics
-        val width = metrics.widthPixels.coerceIn(1, 2560)
-        val height = metrics.heightPixels.coerceIn(1, 1440)
+        val width = metrics.widthPixels.coerceIn(1, 1920)
+        val height = metrics.heightPixels.coerceIn(1, 1080)
         val savedCatalog = readCatalog(catalogFile)
         var paths = savedCatalog?.get(pkg).orEmpty()
-        var selected = paths.randomOrNull(random)
         var visible: File? = null
 
+        fun choose(candidates: List<String>): String? =
+            candidates.filter { imageFile(appDir, it) != selection.previous }.randomOrNull(Random)
+                ?: candidates.randomOrNull(Random)
+
+        if (selection.path !in paths) selection.path = choose(paths)
+
         suspend fun show(file: File): Boolean {
-            val bitmap = decode(file, width, height) ?: return false
-            bitmap.prepareToDraw()
+            if (!file.isFile) return false
+            val image = decoded.get(file) ?: (decode(file, width, height) ?: return false)
+                .apply { prepareToDraw() }
+                .asImageBitmap().also { decoded.put(file, it) }
             visible = file
-            emit(bitmap.asImageBitmap())
+            selection.shown = file
+            lastShown.put(pkg, file)
+            emit(image)
             return true
         }
 
         if (savedCatalog == null || paths.isNotEmpty()) {
-            val cached = (listOfNotNull(selected) + paths).map { imageFile(appDir, it) }
+            val cached = (listOfNotNull(selection.path) + paths.shuffled()).map { imageFile(appDir, it) }
             val previous = appDir.listFiles { file -> file.extension == "image" }
                 .orEmpty().sortedByDescending { it.lastModified() }
-            for (file in (cached + previous).distinct()) if (show(file)) break
+            val preferred = cached.filterNot { it == selection.previous } +
+                cached.filter { it == selection.previous }
+            for (file in (listOfNotNull(selection.shown) + preferred + previous).distinct()) {
+                if (show(file)) break
+            }
         }
         if (visible == null) emit(null)
         if (!online) return@flow
@@ -81,18 +110,18 @@ internal object HomeBackgrounds {
                 val updated = catalog[pkg].orEmpty()
                 if (updated != paths) {
                     val added = updated - paths.toSet()
-                    selected = added.randomOrNull(random) ?: selected?.takeIf { it in updated }
-                        ?: updated.randomOrNull(random)
+                    selection.path = choose(added) ?: selection.path?.takeIf { it in updated } ?: choose(updated)
                     paths = updated
                 }
                 if (paths.isEmpty() && visible != null) {
                     visible = null
+                    selection.shown = null
                     emit(null)
                 }
             }
 
             // Load the chosen image first, then cache the others for later selections.
-            for (path in (listOfNotNull(selected) + paths).distinct()) {
+            for (path in (listOfNotNull(selection.path) + paths).distinct()) {
                 val file = imageFile(appDir, path)
                 val result = refresh(file, path, MaxImageBytes) { temporary ->
                     val bitmap = decode(temporary, 256, 144) ?: return@refresh false
@@ -100,7 +129,7 @@ internal object HomeBackgrounds {
                     true
                 }
                 if (result == Fetch.Failed) retry = true
-                if (visible == null || (path == selected && (visible != file || result == Fetch.Updated))) {
+                if (visible == null || (path == selection.path && (visible != file || result == Fetch.Updated))) {
                     show(file)
                 }
             }
@@ -149,7 +178,10 @@ internal object HomeBackgrounds {
                         tag.delete()
                         if (!temporary.renameTo(file)) return@withLock Fetch.Failed
                         response.header("ETag")?.let { value -> runCatching { tag.writeText(value) } }
-                        if (file.extension == "image") trimCache(folder.parentFile, file)
+                        if (file.extension == "image") {
+                            decoded.remove(file)
+                            trimCache(folder.parentFile, file)
+                        }
                         Fetch.Updated
                     } finally {
                         temporary.delete()
@@ -199,6 +231,7 @@ internal object HomeBackgrounds {
             val length = file.length()
             if (file.delete()) {
                 size -= length
+                decoded.remove(file)
                 File(file.parentFile, file.name + ".etag").delete()
             }
             if (size <= MaxCacheBytes) break

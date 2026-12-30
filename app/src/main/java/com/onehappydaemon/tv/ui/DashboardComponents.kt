@@ -76,8 +76,8 @@ import kotlin.math.max
 internal val DashboardMuted = Color(0xFFC4C5D0)
 internal val DashboardPanel = Color(0xFF171A25)
 internal val DashboardFooterInset = 31.dp
-internal const val DashboardBackdropDurationMillis = 210
-internal const val DashboardFocusDurationMillis = 155
+internal const val DashboardBackdropDurationMillis = 130
+internal const val DashboardFocusDurationMillis = 95
 private val DashboardFocus = Color(0xFFE8E9EF)
 private val DashboardInk = Color(0xFF171A25)
 

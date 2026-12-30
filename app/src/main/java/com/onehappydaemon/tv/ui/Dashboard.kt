@@ -7,6 +7,8 @@ import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -44,7 +46,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key as compositionKey
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -98,7 +99,6 @@ import com.onehappydaemon.tv.data.NetStatus
 import com.onehappydaemon.tv.data.TvSource
 import com.onehappydaemon.tv.data.tvSourcesFlow
 import kotlinx.coroutines.launch
-import kotlin.random.Random
 
 private enum class DashboardPage(@StringRes val label: Int) {
     Home(R.string.dashboard_home), Apps(R.string.cat_apps), Inputs(R.string.dashboard_inputs),
@@ -116,14 +116,16 @@ private data class FavoriteMove(val pkg: String, val order: List<String>) {
 
 private data class OpenMenu(val app: AppEntry, val heldAt: Long?)
 
+private data class BackgroundFrame(val selection: HomeBackgrounds.Selection, val image: ImageBitmap?)
+
 private const val DashboardColumns = 6
 private const val AddFavoriteKey = "add-favorites"
-private const val TabTransitionDurationMillis = 230
+private const val TabTransitionDurationMillis = 140
 private val DashboardGutter = 46.dp
 
 @OptIn(ExperimentalFoundationApi::class)
 private class HomeRowScroll(private val startInsetPx: Float) : BringIntoViewSpec {
-    override val scrollAnimationSpec = spring<Float>(stiffness = 6_500f)
+    override val scrollAnimationSpec = spring<Float>(stiffness = 10_000f)
 
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float) =
         offset - startInsetPx
@@ -186,16 +188,22 @@ internal fun Dashboard(
     val highlight = featured?.highlight?.takeIf { page == DashboardPage.Home && !picking }
     val backgroundPkg = featured?.pkg?.takeIf { page == DashboardPage.Home && !picking }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val appBackground = compositionKey(backgroundPkg) {
-        val seed = remember { Random.nextInt() }
-        produceState<ImageBitmap?>(null, backgroundPkg, net.connected, lifecycle) {
-            val pkg = backgroundPkg ?: return@produceState
-            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                HomeBackgrounds.observe(context.applicationContext, pkg, net.connected, seed)
-                    .collect { value = it }
-            }
-        }.value
+    val backgroundSelection = remember(backgroundPkg) { backgroundPkg?.let(HomeBackgrounds::select) }
+    val backgroundFrame by produceState<BackgroundFrame?>(null, backgroundSelection, net.connected, lifecycle) {
+        val selection = backgroundSelection
+        if (selection == null) {
+            value = null
+            return@produceState
+        }
+        // Keep the previous frame while the next selection checks memory and disk.
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            HomeBackgrounds.observe(context.applicationContext, selection, net.connected)
+                .collect { value = BackgroundFrame(selection, it) }
+        }
     }
+    val appBackground = backgroundFrame?.image.takeIf { backgroundSelection != null }
+    val showAppArtwork = backgroundSelection != null &&
+        backgroundFrame?.selection === backgroundSelection && appBackground == null
 
     fun openPicker() {
         pending = emptyList()
@@ -310,11 +318,18 @@ internal fun Dashboard(
             }
         },
     ) {
-        wallpaper(highlight)
-        Crossfade(
+        wallpaper(highlight.takeIf { appBackground == null })
+        AnimatedContent(
             targetState = appBackground,
             modifier = Modifier.fillMaxSize(),
-            animationSpec = tween(DashboardBackdropDurationMillis),
+            transitionSpec = {
+                if (targetState == null) {
+                    EnterTransition.None togetherWith fadeOut(tween(DashboardBackdropDurationMillis))
+                } else {
+                    (fadeIn(tween(DashboardBackdropDurationMillis)) togetherWith
+                        ExitTransition.KeepUntilTransitionsFinished).apply { targetContentZIndex = 1f }
+                }
+            },
             label = "App background",
         ) { image ->
             if (image != null) {
@@ -542,13 +557,13 @@ internal fun Dashboard(
                             }
                             val artworkSize = (contentWidth * .32f).coerceAtMost(maxHeight * .60f)
                             val artworkSizePx = with(LocalDensity.current) { artworkSize.roundToPx() }
-                            val artwork by produceState<ImageBitmap?>(null, featured, artworkSizePx, context) {
-                                value = featured?.let { app ->
+                            val artwork by produceState<ImageBitmap?>(null, featured, artworkSizePx, showAppArtwork) {
+                                value = featured?.takeIf { showAppArtwork }?.let { app ->
                                     AppRepository.loadFeaturedIcon(context, app, artworkSizePx) ?: app.icon ?: app.banner
                                 }
                             }
                             Crossfade(
-                                targetState = artwork.takeIf { featured != null && appBackground == null },
+                                targetState = artwork.takeIf { showAppArtwork },
                                 modifier = Modifier.align(Alignment.BottomEnd)
                                     .padding(end = DashboardGutter + contentWidth * .10f, bottom = maxHeight * .17f)
                                     .size(artworkSize),
