@@ -44,6 +44,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key as compositionKey
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -81,6 +82,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import com.onehappydaemon.tv.Actions
@@ -88,11 +92,13 @@ import com.onehappydaemon.tv.R
 import com.onehappydaemon.tv.data.AppEntry
 import com.onehappydaemon.tv.data.AppRepository
 import com.onehappydaemon.tv.data.ConfigStore
+import com.onehappydaemon.tv.data.HomeBackgrounds
 import com.onehappydaemon.tv.data.LauncherConfig
 import com.onehappydaemon.tv.data.NetStatus
 import com.onehappydaemon.tv.data.TvSource
 import com.onehappydaemon.tv.data.tvSourcesFlow
 import kotlinx.coroutines.launch
+import kotlin.random.Random
 
 private enum class DashboardPage(@StringRes val label: Int) {
     Home(R.string.dashboard_home), Apps(R.string.cat_apps), Inputs(R.string.dashboard_inputs),
@@ -178,6 +184,18 @@ internal fun Dashboard(
     val homeFocusIndex = homeApps.indexOfFirst { it.pkg == homeFocusKey }
         .takeIf { it >= 0 } ?: homeApps.size
     val highlight = featured?.highlight?.takeIf { page == DashboardPage.Home && !picking }
+    val backgroundPkg = featured?.pkg?.takeIf { page == DashboardPage.Home && !picking }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val appBackground = compositionKey(backgroundPkg) {
+        val seed = remember { Random.nextInt() }
+        produceState<ImageBitmap?>(null, backgroundPkg, net.connected, lifecycle) {
+            val pkg = backgroundPkg ?: return@produceState
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                HomeBackgrounds.observe(context.applicationContext, pkg, net.connected, seed)
+                    .collect { value = it }
+            }
+        }.value
+    }
 
     fun openPicker() {
         pending = emptyList()
@@ -293,6 +311,17 @@ internal fun Dashboard(
         },
     ) {
         wallpaper(highlight)
+        Crossfade(
+            targetState = appBackground,
+            modifier = Modifier.fillMaxSize(),
+            animationSpec = tween(DashboardBackdropDurationMillis),
+            label = "App background",
+        ) { image ->
+            if (image != null) {
+                Image(image, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                WallpaperScrim(config.scrimMode)
+            }
+        }
 
         Column(Modifier.fillMaxSize()) {
             DashboardHeader(
@@ -519,7 +548,7 @@ internal fun Dashboard(
                                 }
                             }
                             Crossfade(
-                                targetState = if (featured != null) artwork else null,
+                                targetState = artwork.takeIf { featured != null && appBackground == null },
                                 modifier = Modifier.align(Alignment.BottomEnd)
                                     .padding(end = DashboardGutter + contentWidth * .10f, bottom = maxHeight * .17f)
                                     .size(artworkSize),

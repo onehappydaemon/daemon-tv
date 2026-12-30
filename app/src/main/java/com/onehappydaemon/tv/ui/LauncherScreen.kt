@@ -356,7 +356,7 @@ fun LauncherApp(rescanTick: Int) {
 }
 
 @Composable
-private fun WallpaperScrim(mode: Int) {
+internal fun WallpaperScrim(mode: Int) {
     val scrim = when (mode) {
         4 -> return
         3 -> ScrimFull
