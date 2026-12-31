@@ -76,7 +76,7 @@ object Actions {
 
     private fun recentsIntent() = Intent("com.android.systemui.STATUSBAR_CONTROL")
         .setClassName(XiaomiSystemUi, "$XiaomiSystemUi.MiTVSystemUIService")
-        .putExtra("COMMAND", XiaomiRecentsCommand)
+        .putExtra("command", XiaomiRecentsCommand)
 
     private fun xiaomiSettings() =
         Intent("$XiaomiSettings.SETTINGS").setPackage(XiaomiSettings)
