@@ -16,7 +16,7 @@
 
 </div>
 
-One screen, remote-driven, for 1080p and 4K TVs. No network requests out of the box — the wallpaper is a local gradient and settings live in a single file on the device.
+Daemon TV is a remote-controlled launcher for 1080p and 4K TVs. Settings are stored on the device, and Home can load backgrounds for selected apps from GitHub.
 
 ---
 
@@ -24,11 +24,30 @@ One screen, remote-driven, for 1080p and 4K TVs. No network requests out of the 
 
 - **Home, Apps and Inputs** with a favorites row you can edit and reorder.
 - **Wallpapers** — gradients, your own photo, a looping video, or optional built-in aerial videos (Apple / Amazon / community, streamed only when enabled), with speed control and cross-fades.
+- **Per-app backgrounds** on Home, with offline caching and a choice of images for each app.
 - **Save & load** favorites, wallpaper and other settings as a JSON file.
 - **English and Russian** with a language picker in Launcher settings.
 - **Adjustable** interface scale and wallpaper dimming.
 - **Status row** — clock, network state, optional VPN button.
 - **D-pad navigation** across the launcher and its settings.
+
+---
+
+## App backgrounds from GitHub
+
+Home reads the catalog from the public [daemon-tv-backgrounds repository](https://github.com/onehappydaemon/daemon-tv-backgrounds). When you select an app, Daemon TV chooses one of its backgrounds and skips the last one shown if another is available. A temporary network failure keeps the cached background available. If the app has no usable image, Home shows its usual wallpaper and app icon.
+
+To add a background, upload a JPG, PNG or WebP of up to 12 MiB under `backgrounds/<android-package-id>/`. Use a UUID as the filename, then add its relative path under the same package ID in `backgrounds.json` on the `main` branch.
+
+```json
+{
+  "com.google.android.youtube.tv": [
+    "backgrounds/com.google.android.youtube.tv/550e8400-e29b-41d4-a716-446655440000.webp"
+  ]
+}
+```
+
+To remove a background, delete the image and its catalog entry in the same commit. While a Home banner is selected and the TV is online, Daemon TV checks the catalog about every 30 seconds. After it reads the updated catalog, it removes unlisted backgrounds from disk and memory.
 
 ---
 
@@ -106,7 +125,7 @@ The built-in setup wizard walks through this with your TV's IP pre-filled. No co
 
 ## Privacy
 
-No ads, analytics, accounts or background services. The only network use is optional aerial-video streaming, off by default. Favorites, hidden apps and wallpaper settings stay on the device.
+Daemon TV uses the network to read the public GitHub catalog and download app backgrounds. It streams aerial videos only when that option is enabled. Favorites, hidden apps and wallpaper settings stay on the device.
 
 ## License
 
@@ -138,7 +157,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). English strings are in `values/strings.x
 
 </div>
 
-单屏、遥控器操作，支持 1080p 与 4K 电视。开箱不联网——壁纸是本地渐变，设置存在设备上的单个文件里。
+Daemon TV 是一款适用于 1080p 和 4K 电视的遥控启动器。设置保存在设备上，主页可以从 GitHub 加载所选应用的背景。
 
 ---
 
@@ -146,10 +165,21 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). English strings are in `values/strings.x
 
 - **主页、应用与输入源**。可编辑主页收藏并调整顺序。
 - **壁纸**——渐变、你自己的照片、循环视频，或可选的内置航拍视频（Apple / Amazon / 社区，仅在开启时才联网），带速度控制与淡入淡出。
+- **应用背景**。主页可为每个应用选择不同的背景，并支持离线缓存。
 - **可调**界面缩放与壁纸亮度。
 - **保存与加载**收藏、壁纸和其他设置，支持 JSON 文件。
 - **英语和俄语**，可在启动器设置中切换。
   العربية · Deutsch · Español · Français · हिन्दी · Bahasa Indonesia · Italiano · 日本語 · 한국어 · Nederlands · Polski · Português · Русский · ไทย · Türkçe · Tiếng Việt · 中文。
+
+---
+
+## GitHub 应用背景
+
+主页从公开的 [daemon-tv-backgrounds 仓库](https://github.com/onehappydaemon/daemon-tv-backgrounds) 读取背景目录。选中应用时，如果有其他可用背景，就会跳过上一次显示的图片。暂时断网时可以使用缓存。如果没有可用图片，主页会显示常规壁纸和应用图标。
+
+添加背景时，将不超过 12 MiB 的 JPG、PNG 或 WebP 图片上传到 `backgrounds/<Android 应用包名>/`，用 UUID 命名文件，并在 `main` 分支的 `backgrounds.json` 中为相同包名添加对应的相对路径。
+
+删除背景时，在同一次提交中删除图片和目录条目。电视在线且主页选中应用卡片时，启动器约每 30 秒检查一次目录。读取更新后的目录后，它会从磁盘和内存中清除已移除的背景。
 
 ---
 
@@ -227,7 +257,7 @@ adb shell pm disable-user --user 0 com.google.android.tungsten.setupwraith   # �
 
 ## 隐私
 
-无广告、分析、账户或后台服务。唯一的联网是可选的航拍视频播放，默认关闭。收藏、隐藏应用和壁纸设置均保存在设备上。
+Daemon TV 会联网读取公开的 GitHub 目录并下载应用背景。只有开启航拍壁纸时才会在线播放航拍视频。收藏、隐藏应用和壁纸设置均保存在设备上。
 
 ## 许可证
 

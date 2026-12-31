@@ -59,7 +59,7 @@
     <string name="item_language">Language</string>
     <string name="item_language_sub">Interface language</string>
     <string name="item_save_config">Save configuration</string>
-    <string name="item_save_config_sub">Export your settings, categories and layout as a file</string>
+    <string name="item_save_config_sub">Export launcher settings and favorites as a JSON file</string>
     <string name="item_load_config">Load configuration</string>
     <string name="item_load_config_sub">Restore settings from a previously saved file</string>
     <string name="toast_config_loaded">Configuration loaded — restart may be needed</string>
