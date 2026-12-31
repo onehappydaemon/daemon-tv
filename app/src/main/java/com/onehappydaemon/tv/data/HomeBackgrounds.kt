@@ -38,8 +38,8 @@ internal object HomeBackgrounds {
     private val decoded = object : LruCache<File, ImageBitmap>(20 * 1024 * 1024) {
         override fun sizeOf(key: File, value: ImageBitmap) = value.asAndroidBitmap().allocationByteCount
     }
-    private const val RefreshMs = 5 * 60_000L
-    private const val RetryMs = 30_000L
+    private const val CatalogRefreshMs = 30_000L
+    private const val ImageRefreshMs = 60_000L
     private const val MaxCatalogBytes = 256L * 1024
     private const val MaxImageBytes = 12L * 1024 * 1024
     private const val MaxCacheBytes = 96L * 1024 * 1024
@@ -63,8 +63,7 @@ internal object HomeBackgrounds {
         val metrics = context.resources.displayMetrics
         val width = metrics.widthPixels.coerceIn(1, 1920)
         val height = metrics.heightPixels.coerceIn(1, 1080)
-        val savedCatalog = readCatalog(catalogFile)
-        var paths = savedCatalog?.get(pkg).orEmpty()
+        var paths = readCatalog(catalogFile)?.get(pkg).orEmpty()
         var visible: File? = null
 
         fun choose(candidates: List<String>): String? =
@@ -85,26 +84,26 @@ internal object HomeBackgrounds {
             return true
         }
 
-        if (savedCatalog == null || paths.isNotEmpty()) {
+        suspend fun showCached() {
+            val shown = selection.shown?.takeIf { file -> paths.any { imageFile(appDir, it) == file } }
             val cached = (listOfNotNull(selection.path) + paths.shuffled()).map { imageFile(appDir, it) }
-            val previous = appDir.listFiles { file -> file.extension == "image" }
-                .orEmpty().sortedByDescending { it.lastModified() }
             val preferred = cached.filterNot { it == selection.previous } +
                 cached.filter { it == selection.previous }
-            for (file in (listOfNotNull(selection.shown) + preferred + previous).distinct()) {
-                if (show(file)) break
-            }
+            for (file in (listOfNotNull(shown) + preferred).distinct()) if (show(file)) return
+            visible = null
+            selection.shown = null
+            emit(null)
         }
-        if (visible == null) emit(null)
+
+        showCached()
         if (!online) return@flow
 
         // Skip downloads for cards passed over while the remote key is held.
         delay(200)
         while (true) {
-            val catalogResult = refresh(catalogFile, "backgrounds.json", MaxCatalogBytes) {
+            refresh(catalogFile, "backgrounds.json", MaxCatalogBytes) {
                 readCatalog(it) != null
             }
-            var retry = catalogResult == Fetch.Failed
             val catalog = readCatalog(catalogFile)
             if (catalog != null) {
                 val updated = catalog[pkg].orEmpty()
@@ -113,10 +112,9 @@ internal object HomeBackgrounds {
                     selection.path = choose(added) ?: selection.path?.takeIf { it in updated } ?: choose(updated)
                     paths = updated
                 }
-                if (paths.isEmpty() && visible != null) {
-                    visible = null
-                    selection.shown = null
-                    emit(null)
+                val current = visible
+                if (current != null && paths.none { imageFile(appDir, it) == current }) {
+                    showCached()
                 }
             }
 
@@ -128,32 +126,43 @@ internal object HomeBackgrounds {
                     bitmap.recycle()
                     true
                 }
-                if (result == Fetch.Failed) retry = true
-                if (visible == null || (path == selection.path && (visible != file || result == Fetch.Updated))) {
+                if (result == Fetch.Removed && visible == file) {
+                    showCached()
+                } else if (visible == null || (path == selection.path && (visible != file || result == Fetch.Updated))) {
                     show(file)
                 }
             }
-            delay(if (retry) RetryMs else RefreshMs)
+            delay(CatalogRefreshMs)
         }
     }.flowOn(Dispatchers.IO)
 
-    private enum class Fetch { Current, Updated, Failed }
+    private enum class Fetch { Current, Updated, Failed, Removed }
 
     private suspend fun refresh(file: File, path: String, limit: Long, validate: (File) -> Boolean): Fetch =
         downloads.withLock {
+            val isImage = file.extension == "image"
+            val interval = if (isImage) ImageRefreshMs else CatalogRefreshMs
             val age = System.currentTimeMillis() - file.lastModified()
-            if (file.isFile && age in 0 until RefreshMs) return@withLock Fetch.Current
+            if (file.isFile && age in 0 until interval) return@withLock Fetch.Current
 
-            val url = base.newBuilder().addPathSegments(path).build()
+            val url = base.newBuilder().addPathSegments(path).apply {
+                // GitHub can serve a cached raw manifest after a commit on main.
+                if (!isImage) addQueryParameter("check", (System.currentTimeMillis() / interval).toString())
+            }.build()
             val tag = File(file.parentFile, file.name + ".etag")
-            val request = Request.Builder().url(url)
+            val request = Request.Builder().url(url).header("Cache-Control", "no-cache")
             val coroutine = currentCoroutineContext()
             try {
                 if (file.isFile && tag.isFile) request.header("If-None-Match", tag.readText())
                 client.newCall(request.build()).execute().use { response ->
                     if (response.code == 304 && file.isFile) {
                         file.setLastModified(System.currentTimeMillis())
+                        if (!isImage) pruneUnlisted(file)
                         return@withLock Fetch.Current
+                    }
+                    if (isImage && (response.code == 404 || response.code == 410)) {
+                        evictImage(file)
+                        return@withLock Fetch.Removed
                     }
                     val body = response.body
                     if (!response.isSuccessful || body == null || body.contentLength() > limit) {
@@ -178,9 +187,11 @@ internal object HomeBackgrounds {
                         tag.delete()
                         if (!temporary.renameTo(file)) return@withLock Fetch.Failed
                         response.header("ETag")?.let { value -> runCatching { tag.writeText(value) } }
-                        if (file.extension == "image") {
+                        if (isImage) {
                             decoded.remove(file)
                             trimCache(folder.parentFile, file)
+                        } else {
+                            pruneUnlisted(file)
                         }
                         Fetch.Updated
                     } finally {
@@ -208,6 +219,31 @@ internal object HomeBackgrounds {
     private fun imageFile(directory: File, path: String) =
         File(directory, UUID.nameUUIDFromBytes(path.toByteArray()).toString() + ".image")
 
+    private fun pruneUnlisted(catalogFile: File) {
+        val catalog = readCatalog(catalogFile) ?: return
+        for (folder in catalogFile.parentFile?.listFiles().orEmpty()) {
+            if (!folder.isDirectory) continue
+            val allowed = catalog[folder.name].orEmpty().mapTo(HashSet()) { imageFile(folder, it) }
+            for (file in folder.listFiles().orEmpty()) {
+                val image = when {
+                    file.extension == "image" -> file
+                    file.name.endsWith(".image.etag") -> File(folder, file.name.removeSuffix(".etag"))
+                    else -> continue
+                }
+                if (image !in allowed) evictImage(image)
+            }
+        }
+    }
+
+    private fun evictImage(file: File): Boolean {
+        decoded.remove(file)
+        file.parentFile?.name?.let { pkg ->
+            if (lastShown.get(pkg) == file) lastShown.remove(pkg)
+        }
+        File(file.parentFile, file.name + ".etag").delete()
+        return file.delete()
+    }
+
     private fun decode(file: File, width: Int, height: Int): Bitmap? {
         if (!file.isFile) return null
         val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -229,11 +265,7 @@ internal object HomeBackgrounds {
         for (file in files.sortedBy { it.lastModified() }) {
             if (file == newest) continue
             val length = file.length()
-            if (file.delete()) {
-                size -= length
-                decoded.remove(file)
-                File(file.parentFile, file.name + ".etag").delete()
-            }
+            if (evictImage(file)) size -= length
             if (size <= MaxCacheBytes) break
         }
     }
