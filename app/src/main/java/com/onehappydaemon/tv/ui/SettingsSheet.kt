@@ -545,7 +545,7 @@ private fun AppsScreen(
                             supportingContent = if (isHidden) {
                                 { Text(stringResource(R.string.hidden_tag)) }
                             } else null,
-                            leadingContent = { AppThumb(app) },
+                            leadingContent = { AppListIcon(app) },
                         )
                     }
                     SmallIconButton(
@@ -559,9 +559,27 @@ private fun AppsScreen(
     }
 }
 
-/** Small leading artwork for list rows: banner if the app ships one, else icon. */
 @Composable
-private fun AppThumb(app: AppEntry) {
+private fun AppListIcon(app: AppEntry) {
+    val shape = RoundedCornerShape(6.dp)
+    Box(Modifier.size(36.dp).clip(shape), contentAlignment = Alignment.Center) {
+        val icon = app.icon
+        if (icon != null) {
+            Image(icon, contentDescription = null, modifier = Modifier.fillMaxSize())
+        } else {
+            Box(
+                Modifier.fillMaxSize().background(Color.White.copy(alpha = .10f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(AppIcons.Apps, contentDescription = null, modifier = Modifier.size(18.dp))
+            }
+        }
+    }
+}
+
+/** Small leading artwork for the VPN picker: banner if the app ships one, else icon. */
+@Composable
+private fun VpnAppThumb(app: AppEntry) {
     when {
         app.banner != null -> Image(
             bitmap = app.banner,
@@ -821,7 +839,7 @@ private fun StatusBarScreen(
                                     pickVpn = false
                                 },
                                 headlineContent = { Text(app.label) },
-                                leadingContent = { AppThumb(app) },
+                                leadingContent = { VpnAppThumb(app) },
                                 trailingContent = { CheckMark(checked = config.vpnApp == app.pkg) },
                             )
                         }
