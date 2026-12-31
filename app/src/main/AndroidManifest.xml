@@ -19,6 +19,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Show the system uninstall dialog -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <uses-permission android:name="com.xiaomi.mitv.systemui.MiTVSystemUIService.SEND_COMMAND" />
 
     <application
         android:allowBackup="true"

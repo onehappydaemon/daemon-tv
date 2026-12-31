@@ -35,6 +35,7 @@
     <string name="toast_uninstall_xiaomi_system_app">Could not open TV Manager for this system app</string>
     <string name="toast_uninstall_unavailable">Could not open the uninstall screen</string>
     <string name="toast_network_settings_unavailable">Network settings are unavailable on this TV</string>
+    <string name="toast_recents_unavailable">Could not open recent apps</string>
     <string name="toast_no_launchable">App has no launchable screen</string>
     <string name="toast_no_picker">No file picker app available</string>
 
@@ -48,6 +49,7 @@
     <string name="item_launcher_settings">Launcher settings</string>
     <string name="item_launcher_settings_sub">Language, save and restore your setup</string>
     <string name="item_device_settings">Device settings</string>
+    <string name="item_recents">Recent apps</string>
     <string name="item_device_settings_sub">Open the system settings of this device</string>
     <string name="item_display">Display</string>
     <string name="item_wallpaper">Wallpaper</string>

@@ -8,10 +8,14 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 
 object Actions {
     private const val XiaomiSettings = "com.xiaomi.mitv.settings"
     private const val XiaomiTvManager = "com.xiaomi.mitv.tvmanager"
+    private const val XiaomiSystemUi = "com.xiaomi.mitv.systemui"
+    private const val XiaomiSystemUiPermission = "$XiaomiSystemUi.MiTVSystemUIService.SEND_COMMAND"
+    private const val XiaomiRecentsCommand = 9
     private const val AndroidTvSettings = "com.android.tv.settings"
 
     fun toast(context: Context, msg: String) {
@@ -59,6 +63,20 @@ object Actions {
     fun openTvSettings(context: Context) {
         startFirstAvailable(context, xiaomiSettings(), Intent(Settings.ACTION_SETTINGS))
     }
+
+    fun canOpenRecents(context: Context): Boolean =
+        ContextCompat.checkSelfPermission(context, XiaomiSystemUiPermission) == PackageManager.PERMISSION_GRANTED &&
+            context.packageManager.resolveService(recentsIntent(), 0)?.serviceInfo?.exported == true
+
+    fun openRecents(context: Context): Boolean {
+        val opened = runCatching { context.startService(recentsIntent()) != null }.getOrDefault(false)
+        if (!opened) toast(context, context.getString(R.string.toast_recents_unavailable))
+        return opened
+    }
+
+    private fun recentsIntent() = Intent("com.android.systemui.STATUSBAR_CONTROL")
+        .setClassName(XiaomiSystemUi, "$XiaomiSystemUi.MiTVSystemUIService")
+        .putExtra("COMMAND", XiaomiRecentsCommand)
 
     private fun xiaomiSettings() =
         Intent("$XiaomiSettings.SETTINGS").setPackage(XiaomiSettings)

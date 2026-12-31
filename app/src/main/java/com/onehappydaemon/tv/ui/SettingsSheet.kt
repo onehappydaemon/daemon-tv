@@ -90,6 +90,7 @@ fun SettingsSheet(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val canOpenRecents = remember(context) { Actions.canOpenRecents(context) }
     var screen by remember { mutableStateOf(SettingsScreen.Main) }
 
     // Same document-picker flow as videos: opens the system file manager,
@@ -196,6 +197,9 @@ fun SettingsSheet(
                         onApps = { screen = SettingsScreen.Apps },
                         onLauncher = { screen = SettingsScreen.Launcher },
                         onSystemSettings = { Actions.openTvSettings(context) },
+                        onRecents = if (canOpenRecents) {
+                            { if (Actions.openRecents(context)) onDismiss() }
+                        } else null,
                         onAbout = { screen = SettingsScreen.About },
                     )
                     SettingsScreen.Wallpaper -> WallpaperScreen(
@@ -292,6 +296,7 @@ private fun MainScreen(
     onApps: () -> Unit,
     onLauncher: () -> Unit,
     onSystemSettings: () -> Unit,
+    onRecents: (() -> Unit)?,
     onAbout: () -> Unit,
 ) {
     Column(
@@ -350,6 +355,13 @@ private fun MainScreen(
             supportingContent = { Text(stringResource(R.string.item_device_settings_sub)) },
             leadingContent = { Icon(AppIcons.Gear, contentDescription = null) },
         )
+        if (onRecents != null) {
+            SettingsItem(
+                selected = false, onClick = onRecents,
+                headlineContent = { Text(stringResource(R.string.item_recents)) },
+                leadingContent = { Icon(AppIcons.Recents, contentDescription = null) },
+            )
+        }
         SettingsItem(
             selected = false, onClick = onAbout,
             headlineContent = { Text(stringResource(R.string.item_about)) },

@@ -27,6 +27,7 @@
     <string name="toast_uninstall_xiaomi_system_app">Не удалось открыть ТВ-менеджер для системного приложения</string>
     <string name="toast_uninstall_unavailable">Не удалось открыть экран удаления</string>
     <string name="toast_network_settings_unavailable">Настройки сети недоступны на этом телевизоре</string>
+    <string name="toast_recents_unavailable">Не удалось открыть недавние приложения</string>
     <string name="toast_no_launchable">У приложения нет запускаемого экрана</string>
     <string name="toast_no_picker">Нет доступного выбора файлов</string>
 
@@ -45,6 +46,7 @@
     <string name="toast_config_loaded">Конфигурация загружена — перезапуск рекомендуется</string>
     <string name="toast_config_bad">Неверный файл резервной копии</string>
     <string name="item_device_settings">Настройки устройства</string>
+    <string name="item_recents">Недавние приложения</string>
     <string name="item_device_settings_sub">Открыть системные настройки устройства</string>
     <string name="item_display">Экран</string>
     <string name="item_wallpaper">Обои</string>
