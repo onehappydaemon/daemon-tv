@@ -54,6 +54,21 @@
     <string name="item_statusbar">Строка состояния</string>
     <string name="item_statusbar_sub">Видимость, формат часов, VPN-приложение</string>
     <string name="item_about">О программе</string>
+    <string name="item_check_updates">Проверить обновления</string>
+    <string name="update_title">Обновления</string>
+    <string name="update_checking">Проверяем релизы на GitHub…</string>
+    <string name="update_downloading">Скачиваем Daemon TV %1$s…</string>
+    <string name="update_ready">Daemon TV %1$s готов к установке.</string>
+    <string name="update_current">У вас уже установлена последняя версия.</string>
+    <string name="update_release_unavailable">Публичный релиз на GitHub пока недоступен.</string>
+    <string name="update_invalid_version">Версия должна быть в формате X.Y.Z.</string>
+    <string name="update_missing_apk">В релизе должен быть один APK или файл с именем daemon-tv.apk.</string>
+    <string name="update_invalid_apk">Файл повреждён или не содержит более новую версию Daemon TV.</string>
+    <string name="update_wrong_signature">APK подписан другим ключом, чем установленный Daemon TV.</string>
+    <string name="update_failed">Не удалось проверить обновления или скачать APK. Попробуйте ещё раз.</string>
+    <string name="update_install">Установить обновление</string>
+    <string name="update_permission_hint">Разрешите Daemon TV устанавливать приложения в настройках устройства, затем вернитесь сюда и снова нажмите «Установить обновление».</string>
+    <string name="update_installer_unavailable">Системный установщик недоступен. Обновление можно установить через ADB.</string>
 
 
     <string name="app_hint">OK запускает · корзина удаляет</string>

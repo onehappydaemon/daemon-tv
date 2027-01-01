@@ -1,5 +1,6 @@
 package com.onehappydaemon.tv.ui
 
+import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.togetherWith
@@ -26,6 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -63,6 +65,7 @@ import com.onehappydaemon.tv.data.AppEntry
 import com.onehappydaemon.tv.data.ConfigStore
 import com.onehappydaemon.tv.data.DATE_FORMATS
 import com.onehappydaemon.tv.data.LauncherConfig
+import com.onehappydaemon.tv.data.LauncherUpdates
 import com.onehappydaemon.tv.data.LANGUAGES
 import com.onehappydaemon.tv.data.resolveLanguage
 import kotlinx.coroutines.Dispatchers
@@ -70,11 +73,12 @@ import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
 import kotlinx.serialization.json.Json
 
 private val format = Json { ignoreUnknownKeys = true; prettyPrint = true; encodeDefaults = true }
 
-private enum class SettingsScreen { Main, Wallpaper, Display, StatusBar, Apps, Launcher, About }
+private enum class SettingsScreen { Main, Wallpaper, Display, StatusBar, Apps, Launcher, Updates, About }
 
 /**
  * The settings panel is reachable with the D-pad alone.
@@ -200,6 +204,7 @@ fun SettingsSheet(
                         onRecents = if (canOpenRecents) {
                             { if (Actions.openRecents(context)) onDismiss() }
                         } else null,
+                        onUpdates = { screen = SettingsScreen.Updates },
                         onAbout = { screen = SettingsScreen.About },
                     )
                     SettingsScreen.Wallpaper -> WallpaperScreen(
@@ -269,6 +274,7 @@ fun SettingsSheet(
                             }
                         },
                     )
+                    SettingsScreen.Updates -> UpdateScreen()
                     SettingsScreen.About -> AboutScreen(
                         onBack = { screen = SettingsScreen.Main },
                     )
@@ -297,6 +303,7 @@ private fun MainScreen(
     onLauncher: () -> Unit,
     onSystemSettings: () -> Unit,
     onRecents: (() -> Unit)?,
+    onUpdates: () -> Unit,
     onAbout: () -> Unit,
 ) {
     Column(
@@ -363,10 +370,101 @@ private fun MainScreen(
             )
         }
         SettingsItem(
+            selected = false, onClick = onUpdates,
+            headlineContent = { Text(stringResource(R.string.item_check_updates)) },
+            leadingContent = { Icon(AppIcons.Download, contentDescription = null) },
+        )
+        SettingsItem(
             selected = false, onClick = onAbout,
             headlineContent = { Text(stringResource(R.string.item_about)) },
             leadingContent = { Icon(AppIcons.Info, contentDescription = null) },
         )
+    }
+}
+
+@Composable
+private fun UpdateScreen() {
+    val context = LocalContext.current
+    var attempt by remember { mutableIntStateOf(0) }
+    var status by remember { mutableIntStateOf(R.string.update_checking) }
+    var version by remember { mutableStateOf("") }
+    var apk by remember { mutableStateOf<File?>(null) }
+    var showPermissionHint by remember { mutableStateOf(false) }
+
+    LaunchedEffect(attempt) {
+        status = R.string.update_checking
+        apk = null
+        showPermissionHint = false
+        try {
+            val release = LauncherUpdates.check(context)
+            if (release == null) {
+                status = R.string.update_current
+            } else {
+                version = release.version
+                status = R.string.update_downloading
+                apk = LauncherUpdates.download(context, release)
+                status = R.string.update_ready
+            }
+        } catch (error: LauncherUpdates.UpdateException) {
+            status = error.messageRes
+        } catch (_: IOException) {
+            status = R.string.update_failed
+        } catch (_: IllegalArgumentException) {
+            status = R.string.update_failed
+        }
+    }
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            stringResource(R.string.update_title),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(bottom = 4.dp, start = 8.dp),
+        )
+        Text(
+            if (status == R.string.update_downloading || status == R.string.update_ready)
+                stringResource(status, version)
+            else stringResource(status),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 8.dp),
+        )
+        if (showPermissionHint) {
+            Text(
+                stringResource(R.string.update_permission_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(horizontal = 8.dp),
+            )
+        }
+
+        if (status != R.string.update_checking && status != R.string.update_downloading) {
+            val focus = initialFocus()
+            val update = apk
+            SettingsItem(
+                onClick = {
+                    if (update == null || !update.isFile) {
+                        attempt++
+                    } else {
+                        try {
+                            showPermissionHint = LauncherUpdates.openInstallPermissionSettings(context)
+                            if (!showPermissionHint) {
+                                context.startActivity(LauncherUpdates.installerIntent(context, update))
+                            }
+                        } catch (_: ActivityNotFoundException) {
+                            Actions.toast(context, context.getString(R.string.update_installer_unavailable))
+                        } catch (_: SecurityException) {
+                            Actions.toast(context, context.getString(R.string.update_installer_unavailable))
+                        }
+                    }
+                },
+                headlineContent = {
+                    Text(stringResource(if (update == null) R.string.item_check_updates else R.string.update_install))
+                },
+                modifier = Modifier.focusRequester(focus),
+            )
+        }
     }
 }
 
