@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Optional ADB grant for Redmi firmware that resets accessibility at boot. -->
+    <uses-permission
+        android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
     <queries>
         <package android:name="com.onehappydaemon.tv" />
     </queries>
@@ -10,6 +15,19 @@
         android:icon="@android:drawable/ic_menu_preferences"
         android:label="@string/home_button_name"
         tools:ignore="DataExtractionRules">
+        <activity
+            android:name="com.onehappydaemon.tv.input.HomeSetupActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
+            android:theme="@android:style/Theme.NoDisplay" />
+        <receiver
+            android:name="com.onehappydaemon.tv.input.HomeBootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
         <service
             android:name="com.onehappydaemon.tv.input.HomeButtonService"
             android:exported="true"

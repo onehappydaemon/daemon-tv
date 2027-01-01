@@ -1,0 +1,78 @@
+package com.onehappydaemon.tv.input;
+
+import android.Manifest;
+import android.content.BroadcastReceiver;
+import android.content.ComponentName;
+import android.content.ContentResolver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.PowerManager;
+import android.os.SystemClock;
+import android.provider.Settings;
+import android.text.TextUtils;
+
+public final class HomeBootReceiver extends BroadcastReceiver {
+    private static final long RESTORE_RETRY_DELAY_MS = 3_000;
+    private static final long BOOT_SETTLE_DELAY_MS = 7_000;
+    private static final long HOME_START_WINDOW_MS = 180_000;
+
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        if (!Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction()) || !canRestore(context)) return;
+        Context app = context.getApplicationContext();
+        restoreService(app);
+
+        PendingResult pending = goAsync();
+        Handler handler = new Handler(Looper.getMainLooper());
+        // Redmi can write its default accessibility list while boot is still settling.
+        handler.postDelayed(() -> restoreService(app), RESTORE_RETRY_DELAY_MS);
+        handler.postDelayed(() -> {
+            try {
+                if (restoreService(app) && SystemClock.elapsedRealtime() < HOME_START_WINDOW_MS) {
+                    PowerManager power = (PowerManager) app.getSystemService(Context.POWER_SERVICE);
+                    if (power != null && power.isInteractive()) HomeButtonService.openLauncher(app);
+                }
+            } finally {
+                pending.finish();
+            }
+        }, BOOT_SETTLE_DELAY_MS);
+    }
+
+    static boolean restoreService(Context context) {
+        if (!canRestore(context)) return false;
+        ContentResolver settings = context.getContentResolver();
+        ComponentName service = new ComponentName(context, HomeButtonService.class);
+        try {
+            String enabled = Settings.Secure.getString(settings, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+            boolean present = false;
+            if (!TextUtils.isEmpty(enabled)) {
+                for (String entry : enabled.split(":")) {
+                    if (service.equals(ComponentName.unflattenFromString(entry))) {
+                        present = true;
+                        break;
+                    }
+                }
+            }
+            if (!present) {
+                String updated = TextUtils.isEmpty(enabled)
+                        ? service.flattenToString()
+                        : enabled + ":" + service.flattenToString();
+                if (!Settings.Secure.putString(settings, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, updated)) {
+                    return false;
+                }
+            }
+            return Settings.Secure.getInt(settings, Settings.Secure.ACCESSIBILITY_ENABLED, 0) == 1
+                    || Settings.Secure.putInt(settings, Settings.Secure.ACCESSIBILITY_ENABLED, 1);
+        } catch (SecurityException denied) {
+            return false;
+        }
+    }
+
+    private static boolean canRestore(Context context) {
+        return context.checkCallingOrSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+}

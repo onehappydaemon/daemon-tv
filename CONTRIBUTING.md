@@ -44,6 +44,8 @@ To test the updater, first install a lower version with **Settings → Check for
 
 `./gradlew :home-button:assembleDebug` builds Daemon TV Home as a separate APK under `home-button/build/outputs/apk/debug/`. Keep the same key when updating an existing helper with `adb install -r`. With its accessibility service enabled, the helper handles the remote's Home key and restarts Daemon TV after Xiaomi force-stops it while the TV is active. The helper runs on the TV without a live ADB connection.
 
+If Redmi clears the helper from the accessibility service list on reboot, boot recovery is optional and requires granting `android.permission.WRITE_SECURE_SETTINGS` to `com.onehappydaemon.tv.homebutton` through ADB. This permission allows changes to secure Android settings. The helper uses it to enable its own service during boot while preserving other registered services. After granting it, start `com.onehappydaemon.tv.homebutton/com.onehappydaemon.tv.input.HomeSetupActivity` once through ADB. Keep a working system Home available during testing.
+
 ## Project layout
 
 Everything is Kotlin + Jetpack Compose for TV (`androidx.tv:tv-material`), min SDK 21.
@@ -117,6 +119,8 @@ APK для отладки находится в `app/build/outputs/apk/debug/` �
 ### Служба Home для Redmi
 
 Команда `./gradlew :home-button:assembleDebug` собирает отдельный APK Daemon TV Home в `home-button/build/outputs/apk/debug/`. Для обновления через `adb install -r` используйте тот же ключ, которым подписана установленная служба. Когда служба специальных возможностей включена, Home на пульте открывает Daemon TV. Если Xiaomi принудительно завершает Daemon TV при включённом телевизоре, служба запускает его заново. Постоянное подключение ADB ей не требуется.
+
+Если Redmi удаляет службу из списка специальных возможностей при перезагрузке, можно включить восстановление при старте. Для этого через ADB выдайте пакету `com.onehappydaemon.tv.homebutton` разрешение `android.permission.WRITE_SECURE_SETTINGS` и один раз запустите компонент `com.onehappydaemon.tv.homebutton/com.onehappydaemon.tv.input.HomeSetupActivity`. Разрешение даёт доступ к записи защищённых системных настроек. Служба использует его, чтобы вернуть свою запись при загрузке и сохранить остальные записи. На время проверки оставьте доступным рабочий штатный экран Home.
 
 ## Работа с кодом
 

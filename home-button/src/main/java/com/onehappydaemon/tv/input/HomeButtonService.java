@@ -116,8 +116,12 @@ public final class HomeButtonService extends AccessibilityService {
     }
 
     private boolean openLauncher() {
+        return openLauncher(this);
+    }
+
+    static boolean openLauncher(Context context) {
         try {
-            startActivity(homeIntent());
+            context.startActivity(homeIntent());
             return true;
         } catch (ActivityNotFoundException ignored) {
             return false;
