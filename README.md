@@ -88,9 +88,9 @@ For build requirements, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## In-app updates
 
-Open **Settings → Check for updates** on the TV. Daemon TV downloads a newer stable release from [daemon-tv-releases](https://github.com/onehappydaemon/daemon-tv-releases), verifies the APK, and offers to open the Android installer. Android may ask you to allow installations from Daemon TV the first time. Confirm the replacement in the system installer to keep your settings and favorites.
+Open **Settings → Check for updates** on the TV. Daemon TV downloads a newer stable release from [Daemon TV Releases](https://github.com/onehappydaemon/daemon-tv/releases), verifies the APK, and offers to open the Android installer. Android may ask you to allow installations from Daemon TV the first time. Confirm the replacement in the system installer to keep your settings and favorites.
 
-Publish updates as public GitHub Releases in `onehappydaemon/daemon-tv-releases`. Use a tag such as `v1.0.1` matching the APK's `versionName`. Attach a single standalone APK up to 64 MiB. If publishing multiple APKs, name the standalone TV build `daemon-tv.apk`. Keep the application ID `com.onehappydaemon.tv` and the signing key of the installed build, and increase `versionCode` for each update.
+Publish updates as public GitHub Releases in `onehappydaemon/daemon-tv`. Use a tag such as `v1.0.1` matching the APK's `versionName`. Attach a single standalone APK up to 64 MiB. If publishing multiple APKs, name the standalone TV build `daemon-tv.apk`. Keep the application ID `com.onehappydaemon.tv` and the signing key of the installed build, and increase `versionCode` for each update.
 
 ---
 
@@ -228,9 +228,9 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ## 应用内更新
 
-在电视上打开 **设置 → 检查更新**。Daemon TV 会从 [daemon-tv-releases](https://github.com/onehappydaemon/daemon-tv-releases) 下载更新的稳定版，验证 APK，并提供 Android 安装入口。首次安装时，系统可能会要求允许 Daemon TV 安装应用。在系统安装器中确认覆盖安装可保留设置和收藏。
+在电视上打开 **设置 → 检查更新**。Daemon TV 会从 [Daemon TV Releases](https://github.com/onehappydaemon/daemon-tv/releases) 下载更新的稳定版，验证 APK，并提供 Android 安装入口。首次安装时，系统可能会要求允许 Daemon TV 安装应用。在系统安装器中确认覆盖安装可保留设置和收藏。
 
-请在 `onehappydaemon/daemon-tv-releases` 的公开 GitHub Releases 中发布更新。使用与 APK 的 `versionName` 一致的标签，例如 `v1.0.1`，并上传一个不超过 64 MiB 的独立 APK。如果上传多个 APK，请将电视版命名为 `daemon-tv.apk`。保持应用 ID 为 `com.onehappydaemon.tv`，使用与已安装版本相同的签名密钥，并在每次更新时提高 `versionCode`。
+请在 `onehappydaemon/daemon-tv` 的公开 GitHub Releases 中发布更新。使用与 APK 的 `versionName` 一致的标签，例如 `v1.0.1`，并上传一个不超过 64 MiB 的独立 APK。如果上传多个 APK，请将电视版命名为 `daemon-tv.apk`。保持应用 ID 为 `com.onehappydaemon.tv`，使用与已安装版本相同的签名密钥，并在每次更新时提高 `versionCode`。
 
 ---
 

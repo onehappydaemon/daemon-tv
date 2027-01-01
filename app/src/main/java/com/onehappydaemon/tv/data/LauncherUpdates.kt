@@ -34,7 +34,7 @@ import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 
 internal object LauncherUpdates {
-    private const val REPOSITORY = "onehappydaemon/daemon-tv-releases"
+    private const val REPOSITORY = "onehappydaemon/daemon-tv"
     private const val APK_NAME = "daemon-tv.apk"
     private const val MAX_APK_BYTES = 64L * 1024 * 1024
     private const val MAX_RELEASE_BYTES = 512L * 1024
