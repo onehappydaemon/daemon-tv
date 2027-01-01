@@ -387,21 +387,22 @@ private fun UpdateScreen() {
     val context = LocalContext.current
     var attempt by remember { mutableIntStateOf(0) }
     var status by remember { mutableIntStateOf(R.string.update_checking) }
-    var version by remember { mutableStateOf("") }
+    var releases by remember { mutableStateOf(emptyList<LauncherUpdates.Release>()) }
+    var selected by remember { mutableStateOf<LauncherUpdates.Release?>(null) }
     var apk by remember { mutableStateOf<File?>(null) }
     var showPermissionHint by remember { mutableStateOf(false) }
 
-    LaunchedEffect(attempt) {
-        status = R.string.update_checking
+    LaunchedEffect(attempt, selected) {
+        val release = selected
+        status = if (release == null) R.string.update_checking else R.string.update_downloading
         apk = null
         showPermissionHint = false
         try {
-            val release = LauncherUpdates.check(context)
             if (release == null) {
-                status = R.string.update_current
+                releases = emptyList()
+                releases = LauncherUpdates.check(context)
+                status = if (releases.isEmpty()) R.string.update_current else R.string.update_available
             } else {
-                version = release.version
-                status = R.string.update_downloading
                 apk = LauncherUpdates.download(context, release)
                 status = R.string.update_ready
             }
@@ -424,9 +425,11 @@ private fun UpdateScreen() {
             modifier = Modifier.padding(bottom = 4.dp, start = 8.dp),
         )
         Text(
-            if (status == R.string.update_downloading || status == R.string.update_ready)
-                stringResource(status, version)
-            else stringResource(status),
+            selected.let { release ->
+                if (release != null && (status == R.string.update_downloading || status == R.string.update_ready)) {
+                    stringResource(status, stringResource(release.label), release.version)
+                } else stringResource(status)
+            },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 8.dp),
@@ -442,27 +445,46 @@ private fun UpdateScreen() {
         if (status != R.string.update_checking && status != R.string.update_downloading) {
             val focus = initialFocus()
             val update = apk
+            if (update != null) {
+                SettingsItem(
+                    onClick = {
+                        if (!update.isFile) {
+                            selected = null
+                            attempt++
+                        } else {
+                            try {
+                                showPermissionHint = LauncherUpdates.openInstallPermissionSettings(context)
+                                if (!showPermissionHint) {
+                                    context.startActivity(LauncherUpdates.installerIntent(context, update))
+                                }
+                            } catch (_: ActivityNotFoundException) {
+                                Actions.toast(context, context.getString(R.string.update_installer_unavailable))
+                            } catch (_: SecurityException) {
+                                Actions.toast(context, context.getString(R.string.update_installer_unavailable))
+                            }
+                        }
+                    },
+                    headlineContent = { Text(stringResource(R.string.update_install)) },
+                    modifier = Modifier.focusRequester(focus),
+                )
+            }
+            val choices = releases.filter { it != selected }
+            choices.forEachIndexed { index, release ->
+                SettingsItem(
+                    onClick = { selected = release },
+                    headlineContent = {
+                        Text(stringResource(R.string.update_choose, stringResource(release.label), release.version))
+                    },
+                    modifier = if (update == null && index == 0) Modifier.focusRequester(focus) else Modifier,
+                )
+            }
             SettingsItem(
                 onClick = {
-                    if (update == null || !update.isFile) {
-                        attempt++
-                    } else {
-                        try {
-                            showPermissionHint = LauncherUpdates.openInstallPermissionSettings(context)
-                            if (!showPermissionHint) {
-                                context.startActivity(LauncherUpdates.installerIntent(context, update))
-                            }
-                        } catch (_: ActivityNotFoundException) {
-                            Actions.toast(context, context.getString(R.string.update_installer_unavailable))
-                        } catch (_: SecurityException) {
-                            Actions.toast(context, context.getString(R.string.update_installer_unavailable))
-                        }
-                    }
+                    selected = null
+                    attempt++
                 },
-                headlineContent = {
-                    Text(stringResource(if (update == null) R.string.item_check_updates else R.string.update_install))
-                },
-                modifier = Modifier.focusRequester(focus),
+                headlineContent = { Text(stringResource(R.string.item_check_updates)) },
+                modifier = if (update == null && choices.isEmpty()) Modifier.focusRequester(focus) else Modifier,
             )
         }
     }

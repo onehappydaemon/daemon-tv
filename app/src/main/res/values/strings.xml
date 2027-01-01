@@ -68,14 +68,14 @@
     <string name="item_check_updates">Check for updates</string>
     <string name="update_title">Updates</string>
     <string name="update_checking">Checking GitHub Releases…</string>
-    <string name="update_downloading">Downloading Daemon TV %1$s…</string>
-    <string name="update_ready">Daemon TV %1$s is ready to install.</string>
-    <string name="update_current">You already have the latest version.</string>
+    <string name="update_downloading">Downloading %1$s %2$s…</string>
+    <string name="update_ready">%1$s %2$s is ready to install.</string>
+    <string name="update_current">Your installed apps are up to date.</string>
     <string name="update_release_unavailable">No public release is available on GitHub yet.</string>
     <string name="update_invalid_version">The version must use the X.Y.Z format.</string>
     <string name="update_missing_apk">The release must contain a standalone Daemon TV APK.</string>
-    <string name="update_invalid_apk">The downloaded file is corrupt or is not a newer Daemon TV APK.</string>
-    <string name="update_wrong_signature">The APK was signed with a different key than the installed Daemon TV.</string>
+    <string name="update_invalid_apk">The file is corrupt or does not match the selected app update.</string>
+    <string name="update_wrong_signature">The APK signing key does not match the installed app.</string>
     <string name="update_failed">Could not check for updates or download the APK. Try again.</string>
     <string name="update_install">Install update</string>
     <string name="update_permission_hint">Allow Daemon TV to install apps in device settings, then return here and select Install update again.</string>
@@ -199,4 +199,7 @@
     <string name="dashboard_tabs">Tabs</string>
     <string name="dashboard_add">Add</string>
     <string name="dashboard_actions">Actions</string>
+    <string name="update_available">Select an update to download.</string>
+    <string name="update_choose">Download %1$s %2$s</string>
+    <string name="update_home_name" translatable="false">Daemon TV Home</string>
 </resources>

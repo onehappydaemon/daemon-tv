@@ -57,14 +57,14 @@
     <string name="item_check_updates">Проверить обновления</string>
     <string name="update_title">Обновления</string>
     <string name="update_checking">Проверяем релизы на GitHub…</string>
-    <string name="update_downloading">Скачиваем Daemon TV %1$s…</string>
-    <string name="update_ready">Daemon TV %1$s готов к установке.</string>
-    <string name="update_current">У вас уже установлена последняя версия.</string>
+    <string name="update_downloading">Скачиваем %1$s %2$s…</string>
+    <string name="update_ready">%1$s %2$s готов к установке.</string>
+    <string name="update_current">Установлены актуальные версии приложений.</string>
     <string name="update_release_unavailable">Публичный релиз на GitHub пока недоступен.</string>
     <string name="update_invalid_version">Версия должна быть в формате X.Y.Z.</string>
     <string name="update_missing_apk">В релизе должен быть отдельный APK Daemon TV для установки на телевизор.</string>
-    <string name="update_invalid_apk">Файл повреждён или не содержит более новую версию Daemon TV.</string>
-    <string name="update_wrong_signature">APK подписан другим ключом, чем установленный Daemon TV.</string>
+    <string name="update_invalid_apk">Файл повреждён или не соответствует выбранному обновлению.</string>
+    <string name="update_wrong_signature">Ключ подписи APK не совпадает с ключом установленного приложения.</string>
     <string name="update_failed">Не удалось проверить обновления или скачать APK. Попробуйте ещё раз.</string>
     <string name="update_install">Установить обновление</string>
     <string name="update_permission_hint">Разрешите Daemon TV устанавливать приложения в настройках устройства, затем вернитесь сюда и снова нажмите «Установить обновление».</string>
@@ -183,4 +183,6 @@
     <string name="dashboard_tabs">Вкладки</string>
     <string name="dashboard_add">Добавить</string>
     <string name="dashboard_actions">Действия</string>
+    <string name="update_available">Выберите обновление для загрузки.</string>
+    <string name="update_choose">Скачать %1$s %2$s</string>
 </resources>

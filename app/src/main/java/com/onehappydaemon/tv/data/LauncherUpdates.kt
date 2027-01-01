@@ -36,6 +36,9 @@ import java.util.concurrent.TimeUnit
 internal object LauncherUpdates {
     private const val REPOSITORY = "onehappydaemon/daemon-tv"
     private const val APK_NAME = "daemon-tv.apk"
+    private const val HOME_APK_PREFIX = "daemon-tv-home-"
+    private const val HOME_PACKAGE = "com.onehappydaemon.tv.homebutton"
+    private val homeAssetPattern = Regex("daemon-tv-home-([0-9]+\\.[0-9]+\\.[0-9]+)\\.apk")
     private const val MAX_APK_BYTES = 64L * 1024 * 1024
     private const val MAX_RELEASE_BYTES = 512L * 1024
     private const val APK_MIME = "application/vnd.android.package-archive"
@@ -52,7 +55,14 @@ internal object LauncherUpdates {
             .build()
     }
 
-    data class Release(val version: String, val url: HttpUrl, val size: Long, val digest: String?)
+    data class Release(
+        val packageName: String,
+        @StringRes val label: Int,
+        val version: String,
+        val url: HttpUrl,
+        val size: Long,
+        val digest: String?,
+    )
     class UpdateException(@StringRes val messageRes: Int) : Exception()
 
     @Serializable
@@ -66,8 +76,14 @@ internal object LauncherUpdates {
         val digest: String? = null,
     )
 
-    suspend fun check(context: Context): Release? = withContext(Dispatchers.IO) {
-        val installed = context.packageManager.getPackageInfo(context.packageName, 0)
+    suspend fun check(context: Context): List<Release> = withContext(Dispatchers.IO) {
+        val pm = context.packageManager
+        val installed = pm.getPackageInfo(context.packageName, 0)
+        val home = try {
+            pm.getPackageInfo(HOME_PACKAGE, 0)
+        } catch (_: PackageManager.NameNotFoundException) {
+            null
+        }
         val request = Request.Builder()
             .url("https://api.github.com/repos/$REPOSITORY/releases/latest")
             .header("Accept", "application/vnd.github+json")
@@ -79,32 +95,58 @@ internal object LauncherUpdates {
             if (source.request(MAX_RELEASE_BYTES + 1)) throw IOException("Release response is too large")
             source.readUtf8()
         }
-        selectRelease(body, installed.versionName.orEmpty())
+        selectReleases(body, installed.packageName, installed.versionName.orEmpty(), home?.versionName)
     }
 
-    private fun selectRelease(body: String, installedVersion: String): Release? {
+    private fun selectReleases(
+        body: String,
+        launcherPackage: String,
+        launcherVersion: String,
+        homeVersion: String?,
+    ): List<Release> {
         val published = json.decodeFromString<PublishedRelease>(body)
-        val current = versionParts(installedVersion)
-        val available = versionParts(published.tag)
-        val firstDifference = available.indices.firstOrNull { available[it] != current[it] }
-        if (firstDifference == null || available[firstDifference] < current[firstDifference]) {
-            return null
-        }
-
         val version = published.tag.removePrefix("v")
         val apkAssets = published.assets.filter { it.state == "uploaded" && assetNamePattern.matches(it.name) }
-        val asset = apkAssets.singleOrNull { it.name == "daemon-tv-$version-release.apk" }
-            ?: apkAssets.singleOrNull { it.name == APK_NAME }
-            ?: apkAssets.singleOrNull()
-            ?: throw UpdateException(R.string.update_missing_apk)
-        if (asset.size !in 1..MAX_APK_BYTES || asset.digest?.let(digestPattern::matches) == false) {
-            throw UpdateException(R.string.update_invalid_apk)
+        val launcherAssets = apkAssets.filterNot { it.name.startsWith(HOME_APK_PREFIX) }
+        val launcherAsset = launcherAssets.singleOrNull { it.name == "daemon-tv-$version-release.apk" }
+            ?: launcherAssets.singleOrNull { it.name == APK_NAME }
+            ?: launcherAssets.singleOrNull()
+        val launcherNeedsUpdate = compareVersions(version, launcherVersion) > 0
+
+        val homeUpdate = homeVersion?.let { current ->
+            apkAssets.mapNotNull { asset ->
+                val assetVersion = homeAssetPattern.matchEntire(asset.name)?.groupValues?.get(1)
+                    ?: return@mapNotNull null
+                if (compareVersions(assetVersion, current) > 0) assetVersion to asset else null
+            }.maxWithOrNull { left, right -> compareVersions(left.first, right.first) }?.let { (assetVersion, asset) ->
+                release(published.tag, HOME_PACKAGE, R.string.update_home_name, assetVersion, asset)
+            }
         }
+
+        if (launcherNeedsUpdate && launcherAsset == null && homeUpdate == null) {
+            throw UpdateException(R.string.update_missing_apk)
+        }
+        return listOfNotNull(
+            if (launcherNeedsUpdate && launcherAsset != null) {
+                release(published.tag, launcherPackage, R.string.app_name, version, launcherAsset)
+            } else null,
+            homeUpdate,
+        )
+    }
+
+    private fun release(tag: String, packageName: String, @StringRes label: Int, version: String, asset: Asset): Release {
         val url = "https://github.com/$REPOSITORY/releases/download".toHttpUrl().newBuilder()
-            .addPathSegment(published.tag)
+            .addPathSegment(tag)
             .addPathSegment(asset.name)
             .build()
-        return Release(version, url, asset.size, asset.digest)
+        return Release(packageName, label, version, url, asset.size, asset.digest)
+    }
+
+    private fun compareVersions(left: String, right: String): Int {
+        val lhs = versionParts(left)
+        val rhs = versionParts(right)
+        val firstDifference = lhs.indices.firstOrNull { lhs[it] != rhs[it] } ?: return 0
+        return lhs[firstDifference].compareTo(rhs[firstDifference])
     }
 
     private fun versionParts(version: String): List<Int> =
@@ -113,6 +155,9 @@ internal object LauncherUpdates {
 
     suspend fun download(context: Context, release: Release): File = withContext(Dispatchers.IO) {
         downloadLock.withLock {
+            if (release.size !in 1..MAX_APK_BYTES || release.digest?.let(digestPattern::matches) == false) {
+                throw UpdateException(R.string.update_invalid_apk)
+            }
             val root = File(context.cacheDir, "updates")
             val ready = File(root, "ready")
             if (!ready.mkdirs() && !ready.isDirectory) throw IOException("Cannot create update directory")
@@ -121,7 +166,7 @@ internal object LauncherUpdates {
                 downloadApk(release, partial)
                 verifyApk(context, partial, release)
                 currentCoroutineContext().ensureActive()
-                val apk = File(ready, APK_NAME)
+                val apk = File(ready, "${release.packageName}.apk")
                 if (!partial.renameTo(apk)) throw IOException("Cannot stage update APK")
                 apk
             } finally {
@@ -179,7 +224,11 @@ internal object LauncherUpdates {
         val flags = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES
         else PackageManager.GET_SIGNATURES
         val pm = context.packageManager
-        val installed = pm.getPackageInfo(context.packageName, flags)
+        val installed = try {
+            pm.getPackageInfo(release.packageName, flags)
+        } catch (_: PackageManager.NameNotFoundException) {
+            throw UpdateException(R.string.update_invalid_apk)
+        }
         val update = pm.getPackageArchiveInfo(apk.absolutePath, flags)
             ?: throw UpdateException(R.string.update_invalid_apk)
         if (update.packageName != installed.packageName || update.versionName != release.version ||
@@ -216,6 +265,6 @@ internal object LauncherUpdates {
         return Intent(Intent.ACTION_VIEW)
             .setDataAndType(uri, APK_MIME)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            .apply { clipData = ClipData.newRawUri(APK_NAME, uri) }
+            .apply { clipData = ClipData.newRawUri(apk.name, uri) }
     }
 }
