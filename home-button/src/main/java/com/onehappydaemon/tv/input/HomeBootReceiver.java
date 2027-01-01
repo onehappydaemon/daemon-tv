@@ -16,6 +16,7 @@ import android.os.SystemClock;
 import android.os.UserManager;
 import android.provider.Settings;
 import android.text.TextUtils;
+import android.util.Log;
 
 public final class HomeBootReceiver extends BroadcastReceiver {
     private static final long RESTORE_RETRY_DELAY_MS = 3_000;
@@ -23,6 +24,8 @@ public final class HomeBootReceiver extends BroadcastReceiver {
     private static final long HOME_START_WINDOW_MS = 180_000;
     private static final long XIAOMI_STARTUP_WINDOW_MS = 25_000;
     private static final long XIAOMI_HANDOFF_DELAY_MS = 4_500;
+    private static final String HOME_PREFS = "home_start";
+    private static final String RESTORE_ADB = "restore_adb";
     private static boolean launchPending;
     private static boolean homeServiceConnected;
 
@@ -31,19 +34,19 @@ public final class HomeBootReceiver extends BroadcastReceiver {
         if (!Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction()) || !canRestore(context)) return;
         Context app = context.getApplicationContext();
         launchPending = SystemClock.elapsedRealtime() < HOME_START_WINDOW_MS;
-        restoreService(app);
+        restoreBootSettings(app);
         launchWhenReady(app);
 
         PendingResult pending = goAsync();
         Handler handler = new Handler(Looper.getMainLooper());
         // Redmi can write its default accessibility list while boot is still settling.
         handler.postDelayed(() -> {
-            restoreService(app);
+            restoreBootSettings(app);
             launchWhenReady(app);
         }, RESTORE_RETRY_DELAY_MS);
         handler.postDelayed(() -> {
             try {
-                restoreService(app);
+                restoreBootSettings(app);
                 launchWhenReady(app);
             } finally {
                 launchPending = false;
@@ -70,7 +73,7 @@ public final class HomeBootReceiver extends BroadcastReceiver {
         if (user == null || !user.isUserUnlocked() || power == null || !power.isInteractive()) return;
         int boot = Settings.Global.getInt(context.getContentResolver(), Settings.Global.BOOT_COUNT, -1);
         if (boot < 0) return;
-        SharedPreferences prefs = context.getSharedPreferences("home_start", Context.MODE_PRIVATE);
+        SharedPreferences prefs = context.getSharedPreferences(HOME_PREFS, Context.MODE_PRIVATE);
         if (prefs.getInt("early_boot", -1) != boot && HomeButtonService.openLauncher(context)) {
             prefs.edit().putInt("early_boot", boot).apply();
             // Redmi brings its own Home to the front again as the display starts.
@@ -80,6 +83,27 @@ public final class HomeBootReceiver extends BroadcastReceiver {
                     if (homeServiceConnected && power.isInteractive()) HomeButtonService.openLauncher(app);
                 }, XIAOMI_HANDOFF_DELAY_MS);
             }
+        }
+    }
+
+    static void setAdbRecovery(Context context, boolean enabled) {
+        context.getSharedPreferences(HOME_PREFS, Context.MODE_PRIVATE)
+                .edit().putBoolean(RESTORE_ADB, enabled).apply();
+    }
+
+    private static void restoreBootSettings(Context context) {
+        restoreService(context);
+        if (!context.getSharedPreferences(HOME_PREFS, Context.MODE_PRIVATE)
+                .getBoolean(RESTORE_ADB, false)) return;
+
+        ContentResolver settings = context.getContentResolver();
+        try {
+            if (Settings.Global.getInt(settings, Settings.Global.ADB_ENABLED, 0) == 0) {
+                boolean restored = Settings.Global.putInt(settings, Settings.Global.ADB_ENABLED, 1);
+                Log.i("DaemonTvHome", "ADB boot restore: " + restored);
+            }
+        } catch (SecurityException denied) {
+            Log.w("DaemonTvHome", "ADB boot restore denied", denied);
         }
     }
 
