@@ -46,6 +46,9 @@ data class AppEntry(
 
 object AppRepository {
 
+    // Redmi exposes its stock Home and voice assistant settings as launcher tiles.
+    private val firmwareShortcuts = setOf("com.mitv.tvhome", "com.xiaomi.voicecontrol")
+
     private data class FeaturedIconKey(val pkg: String, val stamp: Long, val sizePx: Int)
 
     private val featuredIcons = object : LruCache<FeaturedIconKey, Bitmap>(16 * 1024 * 1024) {
@@ -114,7 +117,9 @@ object AppRepository {
         for (intent in intents) {
             for (ri in pm.queryIntentActivities(intent, 0)) {
                 val pkg = ri.activityInfo?.packageName ?: continue
-                if (pkg != context.packageName && pkg !in candidates) candidates[pkg] = ri
+                if (pkg != context.packageName && pkg !in firmwareShortcuts && pkg !in candidates) {
+                    candidates[pkg] = ri
+                }
             }
         }
 
