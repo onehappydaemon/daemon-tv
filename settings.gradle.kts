@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "DaemonTV"
-include(":app")
+include(":app", ":home-button")

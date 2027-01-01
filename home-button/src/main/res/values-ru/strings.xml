@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_button_name">Daemon TV Home</string>
+    <string name="home_button_description">Открывает Daemon TV по кнопке Home и возвращает его, если телевизор принудительно остановил лаунчер при включённом экране.</string>
+</resources>

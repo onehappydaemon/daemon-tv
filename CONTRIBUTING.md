@@ -40,6 +40,10 @@ adb shell monkey -p com.onehappydaemon.tv -c android.intent.category.LAUNCHER 1
 
 To test the updater, first install a lower version with **Settings → Check for updates** and sign both builds with the same release key. The new build must have a greater `versionCode`. For example, install `1.0.0` (code `1`) over ADB and publish `1.0.1` (code `2`). Open the updater on the TV, confirm the installation and check that the new version kept your settings and favorites.
 
+### Redmi Home button helper
+
+`./gradlew :home-button:assembleDebug` builds Daemon TV Home as a separate APK under `home-button/build/outputs/apk/debug/`. Keep the same key when updating an existing helper with `adb install -r`. With its accessibility service enabled, the helper handles the remote's Home key and restarts Daemon TV after Xiaomi force-stops it while the TV is active. The helper runs on the TV without a live ADB connection.
+
 ## Project layout
 
 Everything is Kotlin + Jetpack Compose for TV (`androidx.tv:tv-material`), min SDK 21.
@@ -109,6 +113,10 @@ APK для отладки находится в `app/build/outputs/apk/debug/` �
 4. Откройте [GitHub Releases](https://github.com/onehappydaemon/daemon-tv/releases) и выберите **Draft a new release**. Создайте тег по `versionName`, например `v1.0.1`, и укажите коммит, из которого собрали APK. Прикрепите подписанный APK и опубликуйте релиз как стабильный и последний.
 
 Для проверки сначала установите на ТВ более раннюю версию с кнопкой **Настройки → Проверить обновления**. Обе версии подпишите одним ключом. У новой версии должен быть больший `versionCode`. Например, установите через ADB `1.0.0` с кодом `1`, а в GitHub опубликуйте `1.0.1` с кодом `2`. На ТВ запустите обновление, подтвердите установку и проверьте новую версию, настройки и избранное.
+
+### Служба Home для Redmi
+
+Команда `./gradlew :home-button:assembleDebug` собирает отдельный APK Daemon TV Home в `home-button/build/outputs/apk/debug/`. Для обновления через `adb install -r` используйте тот же ключ, которым подписана установленная служба. Когда служба специальных возможностей включена, Home на пульте открывает Daemon TV. Если Xiaomi принудительно завершает Daemon TV при включённом телевизоре, служба запускает его заново. Постоянное подключение ADB ей не требуется.
 
 ## Работа с кодом
 

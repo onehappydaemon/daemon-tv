@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <queries>
+        <package android:name="com.onehappydaemon.tv" />
+    </queries>
+    <!-- The service does not persist any app data. -->
+    <application
+        android:allowBackup="false"
+        android:icon="@android:drawable/ic_menu_preferences"
+        android:label="@string/home_button_name"
+        tools:ignore="DataExtractionRules">
+        <service
+            android:name="com.onehappydaemon.tv.input.HomeButtonService"
+            android:exported="true"
+            android:label="@string/home_button_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/home_button_service" />
+        </service>
+    </application>
+</manifest>
