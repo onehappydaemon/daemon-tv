@@ -9,7 +9,7 @@
     <queries>
         <package android:name="com.onehappydaemon.tv" />
     </queries>
-    <!-- The service does not persist any app data. -->
+    <!-- The helper only stores a marker for the current boot. -->
     <application
         android:allowBackup="false"
         android:icon="@android:drawable/ic_menu_preferences"

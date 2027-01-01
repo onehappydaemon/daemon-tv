@@ -6,11 +6,14 @@ import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.os.SystemClock;
+import android.os.UserManager;
 import android.provider.Settings;
 import android.text.TextUtils;
 
@@ -49,7 +52,26 @@ public final class HomeBootReceiver extends BroadcastReceiver {
 
     static void updateServiceConnection(Context context, boolean connected) {
         homeServiceConnected = connected;
-        if (connected) launchWhenReady(context);
+        if (!connected) return;
+        if (launchPending) {
+            launchWhenReady(context);
+        } else {
+            launchEarlyOncePerBoot(context);
+        }
+    }
+
+    private static void launchEarlyOncePerBoot(Context context) {
+        if (Build.VERSION.SDK_INT < 24 || !canRestore(context)
+                || SystemClock.elapsedRealtime() >= HOME_START_WINDOW_MS) return;
+        UserManager user = (UserManager) context.getSystemService(Context.USER_SERVICE);
+        PowerManager power = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
+        if (user == null || !user.isUserUnlocked() || power == null || !power.isInteractive()) return;
+        int boot = Settings.Global.getInt(context.getContentResolver(), Settings.Global.BOOT_COUNT, -1);
+        if (boot < 0) return;
+        SharedPreferences prefs = context.getSharedPreferences("home_start", Context.MODE_PRIVATE);
+        if (prefs.getInt("early_boot", -1) != boot && HomeButtonService.openLauncher(context)) {
+            prefs.edit().putInt("early_boot", boot).apply();
+        }
     }
 
     private static void launchWhenReady(Context context) {
