@@ -721,6 +721,7 @@ private fun DashboardHeader(
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun HomeDetails(
     app: AppEntry?,
@@ -776,7 +777,10 @@ private fun HomeDetails(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 DashboardPill(stringResource(R.string.menu_open), onOpen, Modifier.focusRequester(openFocus))
-                DashboardButton(onMenu, Modifier.size(45.dp)) {
+                DashboardButton(
+                    onClick = onMenu,
+                    modifier = Modifier.size(45.dp).focusProperties { right = FocusRequester.Cancel },
+                ) {
                     Icon(AppIcons.More, stringResource(R.string.dashboard_actions), Modifier.align(Alignment.Center).size(21.dp))
                 }
             }
