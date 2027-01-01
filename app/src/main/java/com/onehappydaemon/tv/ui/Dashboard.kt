@@ -617,7 +617,9 @@ internal fun Dashboard(
                 } else {
                     add(action(R.string.dashboard_add_favorites, AppIcons.Star) { addFavorites(listOf(app.pkg)) })
                 }
-                add(action(R.string.menu_uninstall, AppIcons.Delete) { Actions.uninstall(context, app.pkg) })
+                if (Actions.canUninstall(context, app.pkg)) {
+                    add(action(R.string.menu_uninstall, AppIcons.Delete) { Actions.uninstall(context, app.pkg) })
+                }
             }
             DashboardMenu(app, items, opened.heldAt, onDismiss = { menu = null })
         }

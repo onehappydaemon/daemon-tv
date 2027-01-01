@@ -12,7 +12,6 @@ import androidx.core.content.ContextCompat
 
 object Actions {
     private const val XiaomiSettings = "com.xiaomi.mitv.settings"
-    private const val XiaomiTvManager = "com.xiaomi.mitv.tvmanager"
     private const val XiaomiSystemUi = "com.xiaomi.mitv.systemui"
     private const val XiaomiSystemUiPermission = "$XiaomiSystemUi.MiTVSystemUIService.SEND_COMMAND"
     private const val XiaomiRecentsCommand = 9
@@ -32,23 +31,20 @@ object Actions {
         } else toast(context, context.getString(R.string.toast_no_launchable))
     }
 
-    fun uninstall(context: Context, pkg: String) {
-        val pm = context.packageManager
+    fun canUninstall(context: Context, pkg: String): Boolean {
+        if (pkg == context.packageName || pkg == "com.onehappydaemon.tv.homebutton") return false
         val app = try {
-            pm.getApplicationInfo(pkg, 0)
+            context.packageManager.getApplicationInfo(pkg, 0)
         } catch (_: PackageManager.NameNotFoundException) {
-            toast(context, context.getString(R.string.toast_uninstall_unavailable))
-            return
+            return false
         }
-        val isSystemApp = (app.flags and ApplicationInfo.FLAG_SYSTEM) != 0
-        if (isSystemApp && pm.resolveActivity(xiaomiSettings(), PackageManager.MATCH_DEFAULT_ONLY) != null) {
-            val manageApps = Intent("$XiaomiTvManager.action.UNINSTALL_APP").setPackage(XiaomiTvManager)
-            val managerHome = pm.getLaunchIntentForPackage(XiaomiTvManager)
-            if (!startFirstAvailable(context, manageApps) &&
-                (managerHome == null || !startFirstAvailable(context, managerHome))
-            ) {
-                toast(context, context.getString(R.string.toast_uninstall_xiaomi_system_app))
-            }
+        val systemFlags = ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP
+        return (app.flags and systemFlags) == 0
+    }
+
+    fun uninstall(context: Context, pkg: String) {
+        if (!canUninstall(context, pkg)) {
+            toast(context, context.getString(R.string.toast_uninstall_unavailable))
             return
         }
         val uri = Uri.fromParts("package", pkg, null)

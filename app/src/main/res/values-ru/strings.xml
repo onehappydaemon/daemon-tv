@@ -24,7 +24,6 @@
     <string name="menu_uninstall">Удалить</string>
 
     <string name="toast_cannot_open">Не удалось открыть приложение</string>
-    <string name="toast_uninstall_xiaomi_system_app">Не удалось открыть ТВ-менеджер для системного приложения</string>
     <string name="toast_uninstall_unavailable">Не удалось открыть экран удаления</string>
     <string name="toast_network_settings_unavailable">Настройки сети недоступны на этом телевизоре</string>
     <string name="toast_recents_unavailable">Не удалось открыть недавние приложения</string>

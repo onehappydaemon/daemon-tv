@@ -46,8 +46,8 @@ data class AppEntry(
 
 object AppRepository {
 
-    // Redmi exposes its stock Home and voice assistant settings as launcher tiles.
-    private val firmwareShortcuts = setOf("com.mitv.tvhome", "com.xiaomi.voicecontrol")
+    // Redmi exposes firmware utilities as launcher tiles.
+    private val firmwareShortcuts = setOf("com.mitv.tvhome", "com.xiaomi.voicecontrol", "com.xiaomi.mitv.tvmanager")
 
     private data class FeaturedIconKey(val pkg: String, val stamp: Long, val sizePx: Int)
 

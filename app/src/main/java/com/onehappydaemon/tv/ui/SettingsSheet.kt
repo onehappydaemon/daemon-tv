@@ -631,6 +631,7 @@ private fun AppsScreen(
     onUninstall: (String) -> Unit,
     onToggleHide: (String) -> Unit,
 ) {
+    val context = LocalContext.current
     Column(Modifier.fillMaxSize().padding(20.dp)) {
         Text(
             stringResource(R.string.item_app),
@@ -672,7 +673,9 @@ private fun AppsScreen(
                         if (isHidden) AppIcons.Hide else AppIcons.Show,
                         stringResource(if (isHidden) R.string.menu_unhide else R.string.menu_hide),
                     ) { onToggleHide(app.pkg) }
-                    SmallIconButton(AppIcons.Delete, stringResource(R.string.menu_uninstall)) { onUninstall(app.pkg) }
+                    if (remember(context, app.pkg, app.stamp) { Actions.canUninstall(context, app.pkg) }) {
+                        SmallIconButton(AppIcons.Delete, stringResource(R.string.menu_uninstall)) { onUninstall(app.pkg) }
+                    }
                 }
             }
         }
