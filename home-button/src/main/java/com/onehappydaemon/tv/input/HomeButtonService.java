@@ -44,6 +44,7 @@ public final class HomeButtonService extends AccessibilityService {
     @Override
     protected void onServiceConnected() {
         super.onServiceConnected();
+        HomeBootReceiver.updateServiceConnection(this, true);
         if (receiverRegistered) return;
         IntentFilter filter = new IntentFilter(Intent.ACTION_PACKAGE_RESTARTED);
         filter.addDataScheme("package");
@@ -69,6 +70,7 @@ public final class HomeButtonService extends AccessibilityService {
     }
 
     private void stopMonitoring() {
+        HomeBootReceiver.updateServiceConnection(this, false);
         if (receiverRegistered) {
             unregisterReceiver(packageRestarted);
             receiverRegistered = false;

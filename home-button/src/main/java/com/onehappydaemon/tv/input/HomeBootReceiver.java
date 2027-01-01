@@ -18,27 +18,46 @@ public final class HomeBootReceiver extends BroadcastReceiver {
     private static final long RESTORE_RETRY_DELAY_MS = 3_000;
     private static final long BOOT_SETTLE_DELAY_MS = 7_000;
     private static final long HOME_START_WINDOW_MS = 180_000;
+    private static boolean launchPending;
+    private static boolean homeServiceConnected;
 
     @Override
     public void onReceive(Context context, Intent intent) {
         if (!Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction()) || !canRestore(context)) return;
         Context app = context.getApplicationContext();
+        launchPending = SystemClock.elapsedRealtime() < HOME_START_WINDOW_MS;
         restoreService(app);
+        launchWhenReady(app);
 
         PendingResult pending = goAsync();
         Handler handler = new Handler(Looper.getMainLooper());
         // Redmi can write its default accessibility list while boot is still settling.
-        handler.postDelayed(() -> restoreService(app), RESTORE_RETRY_DELAY_MS);
+        handler.postDelayed(() -> {
+            restoreService(app);
+            launchWhenReady(app);
+        }, RESTORE_RETRY_DELAY_MS);
         handler.postDelayed(() -> {
             try {
-                if (restoreService(app) && SystemClock.elapsedRealtime() < HOME_START_WINDOW_MS) {
-                    PowerManager power = (PowerManager) app.getSystemService(Context.POWER_SERVICE);
-                    if (power != null && power.isInteractive()) HomeButtonService.openLauncher(app);
-                }
+                restoreService(app);
+                launchWhenReady(app);
             } finally {
+                launchPending = false;
                 pending.finish();
             }
         }, BOOT_SETTLE_DELAY_MS);
+    }
+
+    static void updateServiceConnection(Context context, boolean connected) {
+        homeServiceConnected = connected;
+        if (connected) launchWhenReady(context);
+    }
+
+    private static void launchWhenReady(Context context) {
+        if (!launchPending || !homeServiceConnected) return;
+        PowerManager power = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
+        if (power != null && power.isInteractive() && HomeButtonService.openLauncher(context)) {
+            launchPending = false;
+        }
     }
 
     static boolean restoreService(Context context) {
