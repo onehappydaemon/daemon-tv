@@ -27,7 +27,7 @@ androidComponents {
     onVariants(selector().withBuildType("release")) { variant ->
         variant.outputs.forEach { output ->
             (output as VariantOutputImpl).outputFileName.set(
-                output.versionName.map { version -> "daemon-tv-home-$version.apk" }
+                output.versionName.map { version -> "daemon-tv-home-$version-release.apk" }
             )
         }
     }

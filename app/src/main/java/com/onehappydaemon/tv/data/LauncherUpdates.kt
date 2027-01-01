@@ -38,7 +38,7 @@ internal object LauncherUpdates {
     private const val APK_NAME = "daemon-tv.apk"
     private const val HOME_APK_PREFIX = "daemon-tv-home-"
     private const val HOME_PACKAGE = "com.onehappydaemon.tv.homebutton"
-    private val homeAssetPattern = Regex("daemon-tv-home-([0-9]+\\.[0-9]+\\.[0-9]+)\\.apk")
+    private val homeAssetPattern = Regex("daemon-tv-home-([0-9]{1,9}\\.[0-9]{1,9}\\.[0-9]{1,9})(?:-release)?\\.apk")
     private const val MAX_APK_BYTES = 64L * 1024 * 1024
     private const val MAX_RELEASE_BYTES = 512L * 1024
     private const val APK_MIME = "application/vnd.android.package-archive"
@@ -118,7 +118,11 @@ internal object LauncherUpdates {
                 val assetVersion = homeAssetPattern.matchEntire(asset.name)?.groupValues?.get(1)
                     ?: return@mapNotNull null
                 if (compareVersions(assetVersion, current) > 0) assetVersion to asset else null
-            }.maxWithOrNull { left, right -> compareVersions(left.first, right.first) }?.let { (assetVersion, asset) ->
+            }.maxWithOrNull { left, right ->
+                val versionOrder = compareVersions(left.first, right.first)
+                if (versionOrder != 0) versionOrder
+                else left.second.name.endsWith("-release.apk").compareTo(right.second.name.endsWith("-release.apk"))
+            }?.let { (assetVersion, asset) ->
                 release(published.tag, HOME_PACKAGE, R.string.update_home_name, assetVersion, asset)
             }
         }
