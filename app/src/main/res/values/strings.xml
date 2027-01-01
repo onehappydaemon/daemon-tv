@@ -73,7 +73,7 @@
     <string name="update_current">You already have the latest version.</string>
     <string name="update_release_unavailable">No public release is available on GitHub yet.</string>
     <string name="update_invalid_version">The version must use the X.Y.Z format.</string>
-    <string name="update_missing_apk">The release must contain a single APK or a file named daemon-tv.apk.</string>
+    <string name="update_missing_apk">The release must contain a standalone Daemon TV APK.</string>
     <string name="update_invalid_apk">The downloaded file is corrupt or is not a newer Daemon TV APK.</string>
     <string name="update_wrong_signature">The APK was signed with a different key than the installed Daemon TV.</string>
     <string name="update_failed">Could not check for updates or download the APK. Try again.</string>

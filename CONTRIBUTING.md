@@ -4,7 +4,7 @@
 
 Thanks for helping out! Daemon TV is GPLv3 — by contributing you agree your changes ship under the same license.
 
-[**English**](#english) · [中文](#chinese)
+[**English**](#english) · [Русский](#russian)
 
 ## Build
 
@@ -31,6 +31,15 @@ adb shell monkey -p com.onehappydaemon.tv -c android.intent.category.LAUNCHER 1
 
 (Without `-PlocalSign` the release is **unsigned**.)
 
+## Sign and publish an APK
+
+1. In Android Studio, choose **Build → Generate Signed App Bundle or APK → APK**, then select the `app` module.
+2. Use **Choose existing** to select the keystore and key alias used by the build already on the TV. If setting up a new signing key for a fresh installation, use **Create new** and keep the keystore and passwords outside the repository.
+3. Choose **release** and an output directory. The release file is named `daemon-tv-<version>-release.apk`. From the completion notification, choose **Locate** to find it.
+4. On [GitHub Releases](https://github.com/onehappydaemon/daemon-tv/releases), draft a release. Create a tag matching the APK's `versionName`, for example `v1.0.1`, and target the commit you built. Attach the signed APK and publish the release as stable and latest.
+
+To test the updater, first install a lower version with **Settings → Check for updates** and sign both builds with the same release key. The new build must have a greater `versionCode`. For example, install `1.0.0` (code `1`) over ADB and publish `1.0.1` (code `2`). Open the updater on the TV, confirm the installation and check that the new version kept your settings and favorites.
+
 ## Project layout
 
 Everything is Kotlin + Jetpack Compose for TV (`androidx.tv:tv-material`), min SDK 21.
@@ -38,7 +47,7 @@ Everything is Kotlin + Jetpack Compose for TV (`androidx.tv:tv-material`), min S
 ```
 app/src/main/java/com/onehappydaemon/tv/
   MainActivity.kt          entry point, HOME intent-filter, package-change rescan
-  Actions.kt               launch / app-info / uninstall / settings intents
+  Actions.kt               launch, uninstall and settings intents
   data/Config.kt           LauncherConfig (@Serializable) + DataStore persistence
   data/AppRepository.kt     app scan and artwork cache
   data/BuiltinAerials.kt    built-in aerial manifest loading
@@ -76,76 +85,35 @@ Universal symbols (`0.5×`, `◄` / `►`) don't need translating.
 
 ---
 
-<a id="chinese"></a>
+<a id="russian"></a>
 
-# 参与 Daemon TV 贡献
+# Разработка Daemon TV
 
-感谢你的帮助！Daemon TV 采用 GPLv3——提交贡献即表示你同意以相同许可证发布你的改动。
+[English](#english) · [**Русский**](#russian)
 
-[English](#english) · [**中文**](#chinese)
+## Локальная сборка
 
-## 构建
+Нужны JDK 17, Android SDK с API 34 и Android Studio. Укажите путь к SDK в `local.properties` или через `ANDROID_HOME`.
 
-环境要求：**JDK 17**、**Android SDK**（API 34），以及 Android Studio（Ladybug 及以上）或命令行。仓库中没有 `local.properties`——需让 Gradle 指向你的 SDK：
-
-```
-export ANDROID_HOME=~/Android/Sdk      # 或在 local.properties 中设置 sdk.dir
-./gradlew assembleDebug                # 产物在 app/build/outputs/apk/debug/
+```sh
+./gradlew assembleDebug
 ```
 
-通过网络在电视上安装运行：
+APK для отладки находится в `app/build/outputs/apk/debug/` и называется `daemon-tv-<версия>-debug.apk`. Для тестирования производительности используйте вариант `release`. Параметр `-PlocalSign` подписывает локальную сборку отладочным ключом. Для публикации используйте ключ релиза.
 
-```
-adb connect <电视IP>:5555
-./gradlew installDebug
-adb shell monkey -p com.onehappydaemon.tv -c android.intent.category.LAUNCHER 1
-```
+## Подпись и публикация APK
 
-**性能务必在 release 构建上测试**——debug 版 Compose 会慢好几倍。生成本地可安装、用 debug 密钥签名的 release：
+1. В Android Studio откройте **Build → Generate Signed App Bundle or APK → APK** и выберите модуль `app`.
+2. Нажмите **Choose existing** и выберите то же хранилище ключей и тот же **Key alias**, которыми подписана сборка, установленная на ТВ. Для новой установки можно создать ключ через **Create new**. Храните ключ и пароли вне репозитория.
+3. Выберите вариант **release** и папку назначения. После сборки нажмите **Locate** в уведомлении Android Studio. APK будет называться `daemon-tv-<версия>-release.apk`.
+4. Откройте [GitHub Releases](https://github.com/onehappydaemon/daemon-tv/releases) и выберите **Draft a new release**. Создайте тег по `versionName`, например `v1.0.1`, и укажите коммит, из которого собрали APK. Прикрепите подписанный APK и опубликуйте релиз как стабильный и последний.
 
-```
-./gradlew installRelease -PlocalSign
-```
+Для проверки сначала установите на ТВ более раннюю версию с кнопкой **Настройки → Проверить обновления**. Обе версии подпишите одним ключом. У новой версии должен быть больший `versionCode`. Например, установите через ADB `1.0.0` с кодом `1`, а в GitHub опубликуйте `1.0.1` с кодом `2`. На ТВ запустите обновление, подтвердите установку и проверьте новую версию, настройки и избранное.
 
-（不加 `-PlocalSign` 时 release 是**未签名**的。）
+## Работа с кодом
 
-## 项目结构
+Лаунчер написан на Kotlin с Jetpack Compose for TV. Все элементы интерфейса должны быть доступны с пульта через D-pad. Настройки хранятся в `LauncherConfig` через `ConfigStore`. Задавайте значения по умолчанию для новых полей, чтобы старые настройки продолжали открываться.
 
-全部为 Kotlin + Jetpack Compose for TV（`androidx.tv:tv-material`），最低 SDK 21。
+Английские строки находятся в `app/src/main/res/values/strings.xml`, русские в `app/src/main/res/values-ru/strings.xml`. Новые ключи добавляйте в оба файла.
 
-```
-app/src/main/java/com/onehappydaemon/tv/
-  MainActivity.kt          入口、HOME intent-filter、包变化后重新扫描
-  Actions.kt               启动 / 应用信息 / 卸载 / 设置意图
-  data/Config.kt           LauncherConfig（@Serializable）+ DataStore 持久化
-  data/AppRepository.kt      应用扫描与图标缓存
-  data/BuiltinAerials.kt     内置航拍清单加载
-  data/Status.kt            网络 + VPN 状态流
-  ui/LauncherScreen.kt      启动器入口和壁纸播放
-  ui/Dashboard.kt           主页、应用、输入源与收藏
-  ui/SettingsSheet.kt       方向键设置面板（子页面带动画）
-  ui/SetupWizard.kt         首次运行向导（默认主页 + VPN 步骤）
-  ui/DashboardComponents.kt、Theme.kt、Icons.kt
-app/src/main/res/          英语和俄语文本、图形、主题
-```
-
-## 约定
-
-- **遥控优先**。每个控件都必须仅用方向键即可到达。
-- 将面向用户的文本放入 `res/values/strings.xml`，并用 `stringResource(...)` 引用。
-- **与周边风格一致**——代码偏好小而带注释、自解释的 composable。注释解释*为什么*，而非*是什么*。
-- **状态**存于 `LauncherConfig`，通过 `ConfigStore` 持久化。新增配置字段需给出合理默认值（反序列化会忽略未知键，因此旧安装仍兼容）。
-- 依赖保持精简且开源（不含 Google Play 服务或追踪器）。
-
-## 翻译
-
-英文文本使用 `values/strings.xml`，俄文文本使用 `values-ru/strings.xml`。请保持 `name="..."` 键一致。默认回退到英文。
-
-通用符号（`0.5×`、`◄` / `►`）无需翻译。
-
-## Pull Request
-
-1. 改动保持聚焦；说明*做了什么*以及*为什么*。
-2. 确保 `./gradlew assembleDebug` 通过，且应用能在真实（或模拟）Android TV 上运行。
-3. UI 改动请附截图。
-4. 新的面向用户字符串应同时加入 `values/strings.xml` 和 `values-ru/strings.xml`。
+Перед отправкой правок проверьте сборку и управление на телевизоре или эмуляторе. Для изменений интерфейса приложите снимок экрана. Код проекта распространяется под GPL-3.0.

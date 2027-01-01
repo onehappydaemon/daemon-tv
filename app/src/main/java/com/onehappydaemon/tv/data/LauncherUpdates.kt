@@ -91,8 +91,11 @@ internal object LauncherUpdates {
             return null
         }
 
+        val version = published.tag.removePrefix("v")
         val apkAssets = published.assets.filter { it.state == "uploaded" && assetNamePattern.matches(it.name) }
-        val asset = apkAssets.singleOrNull() ?: apkAssets.singleOrNull { it.name == APK_NAME }
+        val asset = apkAssets.singleOrNull { it.name == "daemon-tv-$version-release.apk" }
+            ?: apkAssets.singleOrNull { it.name == APK_NAME }
+            ?: apkAssets.singleOrNull()
             ?: throw UpdateException(R.string.update_missing_apk)
         if (asset.size !in 1..MAX_APK_BYTES || asset.digest?.let(digestPattern::matches) == false) {
             throw UpdateException(R.string.update_invalid_apk)
@@ -101,7 +104,7 @@ internal object LauncherUpdates {
             .addPathSegment(published.tag)
             .addPathSegment(asset.name)
             .build()
-        return Release(published.tag.removePrefix("v"), url, asset.size, asset.digest)
+        return Release(version, url, asset.size, asset.digest)
     }
 
     private fun versionParts(version: String): List<Int> =

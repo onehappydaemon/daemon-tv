@@ -1,3 +1,5 @@
+import com.android.build.api.variant.impl.VariantOutputImpl
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -51,6 +53,18 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val variantName = variant.name
+        variant.outputs.forEach { output ->
+            // AGP 8.5 exposes the APK filename only on its implementation.
+            (output as VariantOutputImpl).outputFileName.set(
+                output.versionName.map { version -> "daemon-tv-$version-$variantName.apk" }
+            )
+        }
     }
 }
 
