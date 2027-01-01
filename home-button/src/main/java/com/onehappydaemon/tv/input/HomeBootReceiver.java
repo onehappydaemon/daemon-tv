@@ -21,6 +21,8 @@ public final class HomeBootReceiver extends BroadcastReceiver {
     private static final long RESTORE_RETRY_DELAY_MS = 3_000;
     private static final long BOOT_SETTLE_DELAY_MS = 7_000;
     private static final long HOME_START_WINDOW_MS = 180_000;
+    private static final long XIAOMI_STARTUP_WINDOW_MS = 25_000;
+    private static final long XIAOMI_HANDOFF_DELAY_MS = 4_500;
     private static boolean launchPending;
     private static boolean homeServiceConnected;
 
@@ -71,6 +73,13 @@ public final class HomeBootReceiver extends BroadcastReceiver {
         SharedPreferences prefs = context.getSharedPreferences("home_start", Context.MODE_PRIVATE);
         if (prefs.getInt("early_boot", -1) != boot && HomeButtonService.openLauncher(context)) {
             prefs.edit().putInt("early_boot", boot).apply();
+            // Redmi brings its own Home to the front again as the display starts.
+            if (SystemClock.elapsedRealtime() < XIAOMI_STARTUP_WINDOW_MS) {
+                Context app = context.getApplicationContext();
+                new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                    if (homeServiceConnected && power.isInteractive()) HomeButtonService.openLauncher(app);
+                }, XIAOMI_HANDOFF_DELAY_MS);
+            }
         }
     }
 
